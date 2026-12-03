@@ -1,0 +1,318 @@
+import { CheckCircle2, Lightbulb, MessageCircle, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import type { Question, Response } from '../types';
+import { bankQuestion, getTopic, getUnit, unitLabel } from '../content';
+import { answerText, isAnswered, isCorrect, responseText } from '../lib/check';
+import { nextQuestion, arTopicIds, type Scope } from '../lib/picker';
+import { getState, recordAttempt, update, useAppState, type Mode } from '../lib/store';
+import { sounds } from '../lib/sound';
+import { claudePrompt, copyText } from '../lib/util';
+import { QuestionView } from '../components/QuestionView';
+import { Scratchpad } from '../components/Scratchpad';
+import { Hints, Modal, Solution, TopBar, useToast } from '../components/ui';
+import { AR_OPTIONS } from '../lib/check';
+
+const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
+
+interface Setup {
+  title: string;
+  crumb: string;
+  back: string;
+  mode: Mode;
+  scope?: Scope;
+  queue?: Question[];
+}
+
+function useSetup(kind: string, id: string, runKey: number): Setup | null {
+  const s = getState();
+  return useMemo(() => {
+    if (kind === 'topic') {
+      const t = getTopic(id);
+      if (!t) return null;
+      return { title: t.topic.title, crumb: `${unitLabel(t.unit)} · ${t.topic.code}`, back: `/unit/${t.unit.id}`, mode: 'practice', scope: { topicIds: [id] } };
+    }
+    if (kind === 'unit') {
+      const u = getUnit(id);
+      if (!u) return null;
+      return { title: `${u.title} — mixed`, crumb: unitLabel(u), back: `/unit/${u.id}`, mode: 'practice', scope: { topicIds: u.topics.map((t) => t.id) } };
+    }
+    if (kind === 'ar') {
+      return { title: 'Assertion & Reasoning', crumb: 'All units', back: '/unit/skills', mode: 'practice', scope: { topicIds: arTopicIds(s.customQuestions), onlyAR: true } };
+    }
+    if (kind === 'mistakes') {
+      const entries = Object.values(s.mistakes).sort((a, b) => a.lastAt - b.lastAt).slice(0, s.settings.sessionLength);
+      return { title: 'Fix my mistakes', crumb: 'Mistake notebook', back: '/mistakes', mode: 'mistakes', queue: entries.map((e) => bankQuestion(e.qid) ?? e.q) };
+    }
+    return null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, id, runKey]);
+}
+
+type Status = 'answering' | 'right' | 'revealed';
+
+export function Practice() {
+  const { kind = '', id = '' } = useParams();
+  const [runKey, setRunKey] = useState(0);
+  const setup = useSetup(kind, id, runKey);
+  const nav = useNavigate();
+  const toast = useToast();
+  const s = useAppState();
+
+  const seen = useRef(new Set<string>());
+  const [q, setQ] = useState<Question | null>(null);
+  const [num, setNum] = useState(0);
+  const [results, setResults] = useState<{ firstTry: boolean; solved: boolean }[]>([]);
+  const [response, setResponse] = useState<Response>(null);
+  const [wrong, setWrong] = useState(0);
+  const [hints, setHints] = useState(0);
+  const [status, setStatus] = useState<Status>('answering');
+  const [eliminated, setEliminated] = useState<(number | string)[]>([]);
+  const [shakeKey, setShakeKey] = useState(0);
+  const [showSol, setShowSol] = useState(false);
+  const [pad, setPad] = useState(false);
+  const [done, setDone] = useState(false);
+  const [arHelp, setArHelp] = useState(false);
+  const started = useRef(Date.now());
+
+  const sessionLength = s.settings.sessionLength;
+  const total = setup?.queue ? setup.queue.length : sessionLength;
+
+  const load = useCallback(
+    (index: number) => {
+      if (!setup) return;
+      let next: Question | null = null;
+      if (setup.queue) next = setup.queue[index] ?? null;
+      else if (setup.scope) next = nextQuestion(setup.scope, getState(), seen.current);
+      if (!next) {
+        setDone(true);
+        return;
+      }
+      seen.current.add(next.id);
+      setQ(next);
+      setResponse(null);
+      setWrong(0);
+      setHints(0);
+      setStatus('answering');
+      setEliminated([]);
+      setShowSol(false);
+      started.current = Date.now();
+    },
+    [setup],
+  );
+
+  // start / restart session
+  useEffect(() => {
+    if (!setup) return;
+    seen.current = new Set();
+    setNum(0);
+    setResults([]);
+    setDone(false);
+    load(0);
+    if (setup.mode === 'practice') {
+      const path = `/practice/${kind}/${id}`;
+      update((st) => { st.lastPractice = { path, title: setup.title }; });
+    }
+  }, [setup, load, kind, id]);
+
+  if (!setup) return <div className="empty">Nothing to practise here.</div>;
+  if (setup.queue && setup.queue.length === 0)
+    return (
+      <div>
+        <TopBar back={setup.back} title={setup.title} crumb={setup.crumb} />
+        <div className="card empty"><PartyPopper size={40} /><p>Your mistake notebook is empty. Well done!</p></div>
+      </div>
+    );
+
+  const maxTries = q?.type === 'tf' ? 1 : 3;
+  const finish = (solved: boolean) => {
+    if (!q) return;
+    const firstTry = solved && wrong === 0 && hints === 0;
+    recordAttempt({ q, firstTry, solved, wrongOnce: wrong > 0 || !solved, hints, ms: Date.now() - started.current, mode: setup.mode });
+    setResults((r) => [...r, { firstTry, solved }]);
+  };
+
+  const check = () => {
+    if (!q || status !== 'answering' || !isAnswered(q, response)) return;
+    if (isCorrect(q, response)) {
+      sounds.correct();
+      setStatus('right');
+      finish(true);
+      return;
+    }
+    sounds.wrong();
+    setShakeKey((k) => k + 1);
+    const w = wrong + 1;
+    setWrong(w);
+    if (q.type === 'mcq' || q.type === 'ar') {
+      setEliminated((e) => [...e, response as number | string]);
+      setResponse(null);
+    }
+    if (w >= maxTries) {
+      setStatus('revealed');
+      setShowSol(true);
+      // record with the updated wrong count
+      recordAttempt({ q, firstTry: false, solved: false, wrongOnce: true, hints, ms: Date.now() - started.current, mode: setup.mode });
+      setResults((r) => [...r, { firstTry: false, solved: false }]);
+    } else if (hints < q.hints.length) {
+      setHints((h) => Math.max(h, w));
+    }
+  };
+
+  const reveal = () => {
+    if (!q || status !== 'answering') return;
+    setStatus('revealed');
+    setShowSol(true);
+    finish(false);
+  };
+
+  const next = () => {
+    const n = num + 1;
+    if (n >= total) {
+      sounds.done();
+      setDone(true);
+      return;
+    }
+    setNum(n);
+    load(n);
+  };
+
+  const askClaude = async () => {
+    if (!q) return;
+    const text = claudePrompt(q, isAnswered(q, response) ? responseText(q, response) : '', q.hints.slice(0, hints));
+    const ok = await copyText(text);
+    toast(ok ? 'Question copied! Paste it into Claude (Ctrl+V, or long-press → Paste).' : 'Could not copy — please try again.');
+    window.open('https://claude.ai/new', '_blank', 'noopener');
+  };
+
+  if (done) {
+    const ft = results.filter((r) => r.firstTry).length;
+    const solved = results.filter((r) => r.solved).length;
+    return (
+      <div style={{ maxWidth: 640 }}>
+        <TopBar back={setup.back} title={setup.title} crumb={setup.crumb} />
+        <div className="card center celebrate" style={{ padding: 28 }}>
+          <PartyPopper size={48} color="var(--accent)" />
+          <h2 style={{ marginTop: 8 }}>Session complete!</h2>
+          <p style={{ fontSize: '1.2rem' }}><strong>{ft}</strong> of {results.length} right first time</p>
+          <p className="muted">{solved - ft > 0 && `${solved - ft} more solved with hints or a second try. `}
+            {results.length - solved > 0 && `${results.length - solved} added to your mistake notebook to try again later.`}</p>
+          <div className="actions" style={{ justifyContent: 'center' }}>
+            <button className="btn primary big" onClick={() => setRunKey((k) => k + 1)}>{setup.mode === 'mistakes' ? 'Keep fixing' : `${sessionLength} more questions`}</button>
+            <button className="btn big" onClick={() => nav(setup.back)}>Done</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!q) return null;
+  const topic = getTopic(q.topicId);
+  const level = s.topicStats[q.topicId]?.level ?? 1;
+  const mark = status === 'right' ? 'right' : null;
+
+  return (
+    <div>
+      <TopBar
+        back={setup.back}
+        title={setup.title}
+        crumb={setup.crumb}
+        right={
+          <button className={`btn ${pad ? 'primary' : ''}`} onClick={() => setPad(!pad)}>
+            <PencilLine size={18} /> Rough work
+          </button>
+        }
+      />
+      <div className={`work ${pad ? 'with-pad' : ''}`}>
+        <div>
+          <div className="card qcard">
+            <div className="qhead">
+              <span className="chip primary">Question {num + 1} of {total}</span>
+              {topic && kind !== 'topic' && <span className="chip">{topic.topic.code} {topic.topic.title}</span>}
+              {setup.mode === 'practice' && <span className="chip">{LEVEL[level]}</span>}
+              {q.source === 'custom' && <span className="chip ok">My question</span>}
+              <span className="spacer" />
+              {q.type === 'ar' && (
+                <button className="btn small ghost" onClick={() => setArHelp(true)}><HelpCircle size={16} /> How to solve A&R</button>
+              )}
+            </div>
+
+            <QuestionView
+              q={q}
+              response={response}
+              onChange={(r) => status === 'answering' && setResponse(r)}
+              onSubmit={check}
+              locked={status !== 'answering'}
+              mark={mark}
+              revealCorrect={status === 'revealed'}
+              eliminated={eliminated}
+              shakeKey={shakeKey}
+            />
+
+            {status === 'answering' && wrong > 0 && (
+              <div className="feedback bad">
+                <div className="title"><XCircle size={20} /> Not quite.</div>
+                {hints > 0 ? 'Read the hint below and try again.' : 'Have another go!'} ({maxTries - wrong} {maxTries - wrong === 1 ? 'try' : 'tries'} left)
+              </div>
+            )}
+            {status === 'right' && (
+              <div className="feedback good">
+                <div className="title"><CheckCircle2 size={22} /> {wrong === 0 && hints === 0 ? 'Correct — brilliant!' : 'Correct — well done for sticking with it!'}</div>
+              </div>
+            )}
+            {status === 'revealed' && (
+              <div className="feedback info">
+                <div className="title"><Eye size={20} /> Here's the answer</div>
+                <div>This question has gone into your mistake notebook so you can try it again later.</div>
+              </div>
+            )}
+
+            <Hints hints={q.hints} shown={hints} />
+            {showSol && <Solution steps={q.solution} answer={answerText(q)} />}
+
+            <div className="actions">
+              {status === 'answering' ? (
+                <>
+                  <button className="btn primary big" onClick={check} disabled={!isAnswered(q, response)}>Check</button>
+                  {hints < q.hints.length ? (
+                    <button className="btn" onClick={() => setHints(hints + 1)}><Lightbulb size={18} /> Hint ({q.hints.length - hints} left)</button>
+                  ) : (
+                    <button className="btn" onClick={reveal}><Eye size={18} /> Show solution</button>
+                  )}
+                  <span className="spacer" />
+                  <button className="btn ghost" onClick={askClaude} title="Copy this question to ask Claude"><MessageCircle size={18} /> Ask Claude</button>
+                </>
+              ) : (
+                <>
+                  <button className="btn primary big" onClick={next}>{num + 1 >= total ? 'Finish' : 'Next question'} <ArrowRight size={18} /></button>
+                  {status === 'right' && !showSol && <button className="btn" onClick={() => setShowSol(true)}>See worked solution</button>}
+                  <span className="spacer" />
+                  <button className="btn ghost" onClick={askClaude}><MessageCircle size={18} /> Ask Claude</button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+        {pad && <Scratchpad resetKey={q.id} onClose={() => setPad(false)} />}
+      </div>
+
+      {arHelp && (
+        <Modal onClose={() => setArHelp(false)}>
+          <h2>Solving Assertion & Reasoning</h2>
+          <ol>
+            <li><strong>Is A true?</strong> Work it out with numbers.</li>
+            <li><strong>Is R true?</strong> Check it on its own.</li>
+            <li><strong>Both true?</strong> Read "A <em>because</em> R". Is R the real reason?</li>
+          </ol>
+          <div className="stack small">
+            {AR_OPTIONS.map((o) => <div key={o.key}><strong>({o.key})</strong> {o.text}</div>)}
+          </div>
+          <div className="actions">
+            <button className="btn primary" onClick={() => setArHelp(false)}>Got it</button>
+            <Link to="/learn/skills-ar" className="btn">Full lesson</Link>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

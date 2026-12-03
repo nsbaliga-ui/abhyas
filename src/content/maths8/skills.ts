@@ -1,0 +1,67 @@
+import type { Card, LessonBlock, Question } from '../../types';
+import { ar, AR_HINTS, inTopic } from '../helpers';
+
+export const lessons: Record<string, LessonBlock[]> = {
+  'skills-ar': [
+    { type: 'text', text: 'In an **Assertion & Reasoning** question you get two statements:\n- **Assertion (A)** — a claim about something.\n- **Reason (R)** — a statement that might (or might not) explain the claim.\n\nYou then choose ONE of four options.' },
+    { type: 'text', text: 'The four options (they are almost always the same):\n- **(A)** Both A and R are true, and R is the correct explanation of A.\n- **(B)** Both A and R are true, but R is NOT the correct explanation of A.\n- **(C)** A is true, but R is false.\n- **(D)** A is false, but R is true.' },
+    { type: 'tip', text: '**The 3-step method** — always do it in this order:\n- **Step 1:** Is A true? Work it out properly — use numbers!\n- **Step 2:** Is R true? Check it on its own, ignoring A.\n- **Step 3:** Only if BOTH are true: read it as "**A, because R**". Does that sentence make sense? Is R the real reason?' },
+    { type: 'text', text: 'Then:\n- A ✗, R ✓ → **(D)**\n- A ✓, R ✗ → **(C)**\n- A ✓, R ✓, "because" works → **(A)**\n- A ✓, R ✓, "because" does NOT work → **(B)**' },
+    { type: 'example', title: 'Example 1', problem: 'A: The sequence 4, 7, 10, 13, … is linear.\nR: The difference between neighbouring terms is always 3.', steps: ['Step 1: differences 3, 3, 3 → linear → A is TRUE.', 'Step 2: R is TRUE.', 'Step 3: "It is linear BECAUSE the difference is always 3." ✓ That is exactly what linear means.', 'Answer: (A)'] },
+    { type: 'example', title: 'Example 2', problem: 'A: 7 is a prime number.\nR: All prime numbers are odd.', steps: ['Step 1: 7 has only factors 1 and 7 → A is TRUE.', 'Step 2: 2 is prime and even, so R is FALSE.', 'Answer: (C)'] },
+    { type: 'example', title: 'Example 3', problem: 'A: Increasing a price by 10% then decreasing it by 10% gives the original price.\nR: 1.1 × 0.9 = 0.99', steps: ['Step 1: ₹100 → ₹110 → ₹99. Not the same → A is FALSE.', 'Step 2: 1.1 × 0.9 = 0.99 → R is TRUE.', 'Answer: (D)'] },
+    { type: 'example', title: 'Example 4 — the tricky one', problem: 'A: The 10th term of 2n + 5 is 25.\nR: The sequence 2n + 5 goes up by 2 each time.', steps: ['Step 1: 2 × 10 + 5 = 25 → A is TRUE.', 'Step 2: 7, 9, 11, … goes up by 2 → R is TRUE.', 'Step 3: "The 10th term is 25 BECAUSE it goes up by 2"? No — we got 25 by putting n = 10 into the rule.', 'Answer: (B)'] },
+    { type: 'mistake', text: 'Don\'t pick (A) just because both statements are true! R must be the **reason why** A is true. If R is a true fact about something else, the answer is (B).' },
+    { type: 'tip', text: 'Watch out for words like **all**, **always**, **never**, **every**. One counter-example makes the statement false (like 2 for "all primes are odd").' },
+  ],
+};
+
+export const questions: Question[] = inTopic('skills-ar', [
+  ar('q1', 1, '7 is a prime number.', 'All prime numbers are odd.', 'C',
+    [AR_HINTS.checkA, AR_HINTS.checkR + ' Is there an even prime?'],
+    ['A: TRUE.', 'R: 2 is prime and even → FALSE.', '→ (C)']),
+  ar('q2', 1, '(−3) × (−4) = 12', 'Multiplying two negative numbers gives a positive answer.', 'A',
+    [AR_HINTS.checkA, AR_HINTS.checkR, AR_HINTS.explain],
+    ['A: TRUE.', 'R: TRUE.', 'The answer is positive BECAUSE both numbers are negative → (A)']),
+  ar('q3', 2, '0.5 is greater than 0.45.', '0.5 has fewer digits than 0.45.', 'B',
+    [AR_HINTS.checkA + ' Write 0.5 as 0.50.', AR_HINTS.checkR, AR_HINTS.explain + ' Does having fewer digits make a number bigger?'],
+    ['A: 0.50 > 0.45 → TRUE.', 'R: TRUE — 0.5 does have fewer digits.', 'But fewer digits is NOT the reason (0.1 has fewer digits than 0.45 and is smaller). → (B)']),
+  ar('q4', 1, 'The square root of 49 is 7.', '7 × 7 = 49', 'A',
+    [AR_HINTS.checkA, AR_HINTS.checkR, AR_HINTS.explain],
+    ['A: TRUE.', 'R: TRUE.', 'A square root is the number that multiplies by itself to give 49 → R explains A → (A)']),
+  ar('q5', 2, 'Every square is a rectangle.', 'Every rectangle is a square.', 'C',
+    [AR_HINTS.checkA + ' Does a square have 4 right angles?', AR_HINTS.checkR + ' Think of a long, thin rectangle.'],
+    ['A: a square has 4 right angles, so it is a special rectangle → TRUE.', 'R: a 2 cm by 5 cm rectangle is not a square → FALSE.', '→ (C)']),
+  ar('q6', 1, 'The angles in a triangle add up to 360°.', 'The angles on a straight line add up to 180°.', 'D',
+    [AR_HINTS.checkA, AR_HINTS.checkR],
+    ['A: they add up to 180° → FALSE.', 'R: TRUE.', '→ (D)']),
+  ar('q7', 1, '3/4 = 0.75', '3 ÷ 4 = 0.75', 'A',
+    [AR_HINTS.checkA, AR_HINTS.checkR, AR_HINTS.explain],
+    ['A: TRUE.', 'R: TRUE.', 'A fraction means divide the top by the bottom, so R explains A → (A)']),
+  ar('q8', 2, 'The sum of two odd numbers is always even.', 'The sum of two even numbers is always even.', 'B',
+    [AR_HINTS.checkA + ' Try 3 + 5, 7 + 9.', AR_HINTS.checkR + ' Try 2 + 4.', AR_HINTS.explain],
+    ['A: 3 + 5 = 8, 7 + 9 = 16 → TRUE.', 'R: 2 + 4 = 6 → TRUE.', 'R is about EVEN numbers — it doesn\'t explain anything about odd numbers → (B)']),
+  ar('q9', 1, '2³ = 6', '2³ means 2 × 2 × 2.', 'D',
+    [AR_HINTS.checkR, AR_HINTS.checkA + ' Use R to work out 2³.'],
+    ['R: TRUE.', 'A: 2 × 2 × 2 = 8, not 6 → FALSE.', '→ (D)']),
+  ar('q10', 2, '10 is a factor of 5.', '5 is a factor of 10.', 'D',
+    [AR_HINTS.checkA + ' Does 10 divide exactly into 5?', AR_HINTS.checkR],
+    ['A: 5 ÷ 10 is not a whole number → FALSE.', 'R: 10 ÷ 5 = 2 → TRUE.', '→ (D)']),
+  ar('q11', 2, 'A triangle can have two right angles.', 'The angles in a triangle add up to 180°.', 'D',
+    [AR_HINTS.checkR, AR_HINTS.checkA + ' 90° + 90° = ?'],
+    ['R: TRUE.', 'A: 90 + 90 = 180, leaving 0° for the third angle — impossible → FALSE.', '→ (D)']),
+  ar('q12', 3, '1.2 × 10 = 12', 'When you multiply by 10, you just add a zero to the end of the number.', 'C',
+    [AR_HINTS.checkA, AR_HINTS.checkR + ' Try it on 1.2. Does "1.20" equal 12?'],
+    ['A: TRUE.', 'R: adding a zero to 1.2 gives 1.20, which is still 1.2 → FALSE. (The digits move one place to the left.)', '→ (C)']),
+  ar('q13', 3, '−5 is less than −2.', '5 is greater than 2.', 'B',
+    [AR_HINTS.checkA + ' Think of a number line.', AR_HINTS.checkR, AR_HINTS.explain],
+    ['A: −5 is further left on the number line → TRUE.', 'R: TRUE.', 'But 5 > 2 does not explain why −5 < −2 (for negatives it flips). → (B)']),
+  ar('q14', 2, 'The perimeter of a square with sides of 5 cm is 20 cm.', 'A square has 4 equal sides.', 'A',
+    [AR_HINTS.checkA, AR_HINTS.checkR, AR_HINTS.explain],
+    ['A: 5 + 5 + 5 + 5 = 20 cm → TRUE.', 'R: TRUE.', 'Because all 4 sides are equal, perimeter = 4 × 5 = 20 → R explains A → (A)']),
+]);
+
+export const cards: Card[] = [
+  { front: 'Assertion & Reasoning: the 3 steps', back: '1. Is A true?\n2. Is R true?\n3. Both true? Does "A because R" make sense?' },
+  { front: 'Which option?', back: '- A ✓ R ✓ R explains → (A)\n- A ✓ R ✓ R doesn\'t explain → (B)\n- A ✓ R ✗ → (C)\n- A ✗ R ✓ → (D)' },
+];

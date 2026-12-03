@@ -1,0 +1,142 @@
+import { BarChart3, BookOpen, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { addStudyTime, useAppState } from './lib/store';
+import { Modal } from './components/ui';
+import { Home } from './pages/Home';
+import { Subject } from './pages/Subject';
+import { UnitPage } from './pages/Unit';
+import { Lesson } from './pages/Lesson';
+import { Practice } from './pages/Practice';
+import { MockTest } from './pages/Test';
+import { Mistakes } from './pages/Mistakes';
+import { Cards } from './pages/Cards';
+import { Drills, DrillRun } from './pages/Drills';
+import { Progress } from './pages/Progress';
+import { MyQuestions, QuestionEditor } from './pages/MyQuestions';
+import { SettingsPage } from './pages/Settings';
+
+const NAV = [
+  { to: '/', label: 'Home', icon: House, bottom: true },
+  { to: '/maths', label: 'Maths', icon: BookOpen, bottom: true },
+  { to: '/mistakes', label: 'Mistakes', icon: NotebookPen, bottom: true },
+  { to: '/test', label: 'Mock test', icon: ClipboardCheck, bottom: true },
+  { to: '/drills', label: 'Speed drills', icon: Zap, bottom: false },
+  { to: '/progress', label: 'My progress', icon: BarChart3, bottom: true },
+  { to: '/my-questions', label: 'My questions', icon: PenLine, bottom: false },
+  { to: '/settings', label: 'Settings', icon: SettingsIcon, bottom: true },
+];
+
+function useThemeSettings() {
+  const { settings } = useAppState();
+  useEffect(() => {
+    const root = document.documentElement;
+    const apply = () => {
+      const dark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1a1d27' : '#4f46e5');
+    };
+    apply();
+    root.dataset.text = settings.textSize;
+    root.classList.toggle('no-anim', !settings.animations);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [settings.theme, settings.textSize, settings.animations]);
+}
+
+/** Counts study time while the app is visible and she has touched it in the last 2 minutes. Also drives the break reminder. */
+function useStudyClock(breakMinutes: number, onBreak: () => void) {
+  const lastInput = useRef(Date.now());
+  const sinceBreak = useRef(0);
+  useEffect(() => {
+    const mark = () => (lastInput.current = Date.now());
+    const evs = ['pointerdown', 'keydown', 'scroll'];
+    evs.forEach((e) => window.addEventListener(e, mark, { passive: true }));
+    const TICK = 15_000;
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastInput.current > 120_000) return;
+      addStudyTime(TICK);
+      sinceBreak.current += TICK;
+      if (breakMinutes > 0 && sinceBreak.current >= breakMinutes * 60_000) {
+        sinceBreak.current = 0;
+        onBreak();
+      }
+    }, TICK);
+    return () => {
+      evs.forEach((e) => window.removeEventListener(e, mark));
+      window.clearInterval(id);
+    };
+  }, [breakMinutes, onBreak]);
+}
+
+const breakSetter: { fn: () => void } = { fn: () => {} };
+const triggerBreak = () => breakSetter.fn();
+
+export function App() {
+  const s = useAppState();
+  useThemeSettings();
+  const [showBreak, setShowBreak] = useState(false);
+  breakSetter.fn = () => setShowBreak(true);
+  useStudyClock(s.settings.breakMinutes, triggerBreak);
+  const loc = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [loc.pathname]);
+  const mistakes = Object.keys(s.mistakes).length;
+
+  return (
+    <div className="shell">
+      <nav className="sidebar" aria-label="Main">
+        <div className="brand">
+          <img src="favicon.svg" alt="" /> Abhyas
+        </div>
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `navlink ${isActive ? 'active' : ''}`}>
+            <Icon size={20} /> {label}
+            {to === '/mistakes' && mistakes > 0 && <span className="chip weak" style={{ marginLeft: 'auto' }}>{mistakes}</span>}
+          </NavLink>
+        ))}
+      </nav>
+      <main className="main">
+        <div className="container">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/maths" element={<Subject />} />
+            <Route path="/unit/:unitId" element={<UnitPage />} />
+            <Route path="/learn/:topicId" element={<Lesson />} />
+            <Route path="/practice/:kind/:id" element={<Practice />} />
+            <Route path="/test" element={<MockTest />} />
+            <Route path="/mistakes" element={<Mistakes />} />
+            <Route path="/cards/:unitId" element={<Cards />} />
+            <Route path="/drills" element={<Drills />} />
+            <Route path="/drills/:drillId" element={<DrillRun />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/my-questions" element={<MyQuestions />} />
+            <Route path="/my-questions/:qid" element={<QuestionEditor />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </div>
+      </main>
+      <nav className="bottomnav" aria-label="Main">
+        {NAV.filter((n) => n.bottom).map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+            <Icon size={22} /> {label === 'My progress' ? 'Progress' : label}
+          </NavLink>
+        ))}
+      </nav>
+      {showBreak && (
+        <Modal onClose={() => setShowBreak(false)}>
+          <div className="center">
+            <Coffee size={44} color="var(--accent)" />
+            <h2 style={{ marginTop: 8 }}>Time for a short break!</h2>
+            <p className="muted">You have been studying for {s.settings.breakMinutes} minutes. Stand up, stretch, drink some water and rest your eyes for 5 minutes.</p>
+            <button className="btn primary big" style={{ marginTop: 12 }} onClick={() => setShowBreak(false)}>OK</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

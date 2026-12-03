@@ -1,0 +1,53 @@
+import { PartyPopper, Target, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { bankQuestion, getTopic, unitLabel } from '../content';
+import { update, useAppState } from '../lib/store';
+import { Rich } from '../components/Rich';
+import { TopBar } from '../components/ui';
+
+export function Mistakes() {
+  const s = useAppState();
+  const entries = Object.values(s.mistakes).sort((a, b) => b.lastAt - a.lastAt);
+  const groups = new Map<string, typeof entries>();
+  for (const e of entries) groups.set(e.topicId, [...(groups.get(e.topicId) ?? []), e]);
+
+  return (
+    <div style={{ maxWidth: 820 }}>
+      <TopBar title="Mistake notebook" crumb="Questions you found tricky — fix each one twice in a row to clear it" />
+      <div className="row" style={{ marginBottom: 16 }}>
+        <div className="card stat" style={{ flex: 1 }}><div className="v">{entries.length}</div><div className="l">to fix</div></div>
+        <div className="card stat" style={{ flex: 1 }}><div className="v" style={{ color: 'var(--good)' }}>{s.mastered}</div><div className="l">fixed so far</div></div>
+      </div>
+      {entries.length === 0 ? (
+        <div className="card empty"><PartyPopper size={40} /><p>Nothing here right now. When you get a question wrong, it comes here so you can try it again later.</p></div>
+      ) : (
+        <>
+          <Link to="/practice/mistakes/all" className="btn primary big block" style={{ marginBottom: 16 }}><Target size={20} /> Practise my mistakes</Link>
+          {[...groups.entries()].map(([tid, list]) => {
+            const t = getTopic(tid);
+            return (
+              <div key={tid} className="section" style={{ marginTop: 16 }}>
+                <h3>{t ? `${unitLabel(t.unit)} · ${t.topic.code} ${t.topic.title}` : tid}</h3>
+                <div className="card" style={{ padding: '4px 14px' }}>
+                  {list.map((e) => {
+                    const q = bankQuestion(e.qid) ?? e.q;
+                    return (
+                      <div key={e.qid} className="list-row">
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          {q.type === 'ar' ? <span><strong>A&R: </strong><Rich inline text={q.assertion} /></span> : <Rich inline text={q.prompt.split('\n')[0]} />}
+                          <div className="small muted">{e.rightInRow === 1 ? 'Right once — one more to clear it!' : `Added ${new Date(e.addedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}</div>
+                        </div>
+                        <button className="btn ghost icon-only" aria-label="Remove" title="Remove from notebook"
+                          onClick={() => update((st) => { delete st.mistakes[e.qid]; })}><Trash2 size={18} /></button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}
