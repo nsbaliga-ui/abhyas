@@ -34,7 +34,7 @@ function Example({ b }: { b: Extract<LessonBlock, { type: 'example' }> }) {
   );
 }
 
-function Block({ b }: { b: LessonBlock }) {
+export function Block({ b }: { b: LessonBlock }) {
   switch (b.type) {
     case 'text':
       return <div className="card lesson-block"><Rich text={b.text} /></div>;

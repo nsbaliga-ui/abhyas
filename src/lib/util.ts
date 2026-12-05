@@ -1,6 +1,7 @@
 import type { Question } from '../types';
 import { AR_OPTIONS } from './check';
 import { getTopic, unitLabel } from '../content';
+import { optionOrder } from './order';
 
 export function fmtDuration(ms: number): string {
   const mins = Math.round(ms / 60000);
@@ -34,23 +35,36 @@ export function toPlain(s: string): string {
     .replace(/\*\*/g, '');
 }
 
-export function claudePrompt(q: Question, answerSoFar: string, hintsSeen: string[]): string {
-  const t = getTopic(q.topicId);
-  const where = t ? `${unitLabel(t.unit)}: ${t.unit.title} — ${t.topic.code} ${t.topic.title}` : '';
-  const lines = [
-    `I'm a Class 7 student practising maths (Cambridge Lower Secondary Mathematics, Stage 8). Topic: ${where}.`,
-    `Please be my tutor: give me ONE small hint at a time and ask me a guiding question. Don't tell me the final answer unless I ask for it. Keep it simple.`,
-    '',
-    'Question:',
-  ];
+/** Where a question sits in the book, e.g. "Unit 9: Sequences — 9.1 Generating sequences". */
+export function topicLabel(topicId: string): string {
+  const t = getTopic(topicId);
+  return t ? `${unitLabel(t.unit)}: ${t.unit.title} — ${t.topic.code} ${t.topic.title}` : '';
+}
+
+/** The question as plain text, with option letters matching what she sees on screen. */
+export function questionPlain(q: Question): string[] {
+  const lines: string[] = [];
   if (q.type === 'ar') {
-    lines.push(`Assertion (A): ${toPlain(q.assertion)}`, `Reason (R): ${toPlain(q.reason)}`, ...AR_OPTIONS.map((o) => `(${o.key}) ${o.text}`));
+    lines.push(`Assertion (A): ${toPlain(q.assertion)}`, `Reason (R): ${toPlain(q.reason)}`, 'Choose one:', ...AR_OPTIONS.map((o) => `(${o.key}) ${o.text}`));
   } else {
     lines.push(toPlain(q.prompt));
-    if (q.type === 'mcq') q.options.forEach((o, i) => lines.push(`${String.fromCharCode(65 + i)}) ${toPlain(o)}`));
-    if (q.type === 'tf') lines.push('(True or False?)');
+    if (q.type === 'mcq') optionOrder(q).forEach((oi, pos) => lines.push(`${String.fromCharCode(65 + pos)}) ${toPlain(q.options[oi])}`));
+    if (q.type === 'tf') lines.push('(Answer True or False)');
+    if (q.type === 'input' && (q.prefix || q.suffix)) lines.push(`(Answer box: ${q.prefix ?? ''} ___ ${q.suffix ?? ''})`);
   }
-  if (q.figure) lines.push('(There is also a diagram in my app.)');
+  if (q.figure) lines.push('(There is also a diagram with this question.)');
+  return lines;
+}
+
+/** Text to paste into the Gemini website when the in-app helper can't be used. */
+export function helpPrompt(q: Question, answerSoFar: string, hintsSeen: string[]): string {
+  const lines = [
+    `I'm a Class 7 student practising maths (Cambridge Lower Secondary Mathematics, Stage 8). Topic: ${topicLabel(q.topicId)}.`,
+    `I don't understand this question. Please explain in simple words what it is asking me to do, then help me with ONE small step at a time. Don't tell me the final answer unless I ask for it.`,
+    '',
+    'Question:',
+    ...questionPlain(q),
+  ];
   if (answerSoFar) lines.push('', `My answer so far: ${answerSoFar}`);
   if (hintsSeen.length) lines.push('', 'Hints I have already seen:', ...hintsSeen.map((h) => `- ${toPlain(h)}`));
   return lines.join('\n');

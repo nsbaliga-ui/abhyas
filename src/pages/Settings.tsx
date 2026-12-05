@@ -1,5 +1,6 @@
-import { Download, Upload, RotateCcw } from 'lucide-react';
-import { useRef } from 'react';
+import { Download, Upload, RotateCcw, Sparkles, ExternalLink } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { askGemini, DEFAULT_MODEL, friendlyError } from '../lib/gemini';
 import { defaultState, exportBackup, importBackup, replaceState, today, update, useAppState, type Settings } from '../lib/store';
 import { downloadFile } from '../lib/util';
 import { Seg, Switch, TopBar, useToast } from '../components/ui';
@@ -9,6 +10,33 @@ export function SettingsPage() {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => update((st) => { st.settings[k] = v; });
+
+  const [keyDraft, setKeyDraft] = useState('');
+  const [testing, setTesting] = useState(false);
+  const [showAdv, setShowAdv] = useState(false);
+  const hasKey = !!s.settings.geminiKey;
+
+  const testKey = async (key: string) => {
+    setTesting(true);
+    try {
+      await askGemini(key, s.settings.geminiModel, 'Reply with just the word OK.', [{ role: 'user', text: 'Test' }]);
+      toast('Gemini is working!');
+      return true;
+    } catch (e) {
+      toast(friendlyError(e).text);
+      return false;
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const saveKey = async () => {
+    const k = keyDraft.trim();
+    if (!k) return;
+    set('geminiKey', k);
+    setKeyDraft('');
+    await testKey(k);
+  };
 
   const restore = async (f: File) => {
     const text = await f.text();
@@ -48,6 +76,42 @@ export function SettingsPage() {
 
       <div className="card section stack">
         <div>
+          <h3><Sparkles size={18} style={{ verticalAlign: '-3px' }} /> Gemini helper (for parents)</h3>
+          <p className="small muted">Powers the <strong>Help me understand</strong> button on questions. Needs internet. Uses your own free Gemini key, which is saved on this device only (not in backup files). Add it on each device.</p>
+        </div>
+        {hasKey ? (
+          <div className="actions" style={{ marginTop: 0 }}>
+            <span className="chip good">Key saved ••••{s.settings.geminiKey.slice(-4)}</span>
+            <button className="btn" disabled={testing} onClick={() => void testKey(s.settings.geminiKey)}>{testing ? 'Testing…' : 'Test'}</button>
+            <button className="btn danger" onClick={() => { if (confirm('Remove the Gemini key from this device?')) set('geminiKey', ''); }}>Remove key</button>
+          </div>
+        ) : (
+          <>
+            <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
+              <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey <ExternalLink size={13} style={{ verticalAlign: '-2px' }} /></a> and sign in with your Google account.</li>
+              <li>Click <strong>Create API key</strong>, then copy the key.</li>
+              <li>Paste it below and press <strong>Save</strong>.</li>
+            </ol>
+            <form className="tutor-input" onSubmit={(e) => { e.preventDefault(); void saveKey(); }}>
+              <input type="password" autoComplete="off" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} placeholder="Paste Gemini key here" />
+              <button className="btn primary" type="submit" disabled={!keyDraft.trim() || testing}>Save</button>
+            </form>
+          </>
+        )}
+        <div>
+          <button className="btn small ghost" onClick={() => setShowAdv(!showAdv)}>{showAdv ? 'Hide' : 'Advanced'}</button>
+          {showAdv && (
+            <div className="row" style={{ marginTop: 8 }}>
+              <div style={{ flex: 1 }}><strong>Model</strong><div className="small muted">Leave as {DEFAULT_MODEL} unless Claude tells you to change it.</div></div>
+              <input className="tutor-input" style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--ink)', font: 'inherit', width: 220 }}
+                value={s.settings.geminiModel} onChange={(e) => set('geminiModel', e.target.value.trim() || DEFAULT_MODEL)} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="card section stack">
+        <div>
           <h3>Backup & move to another device</h3>
           <p className="small muted">Progress is saved on this device only. To move it to the laptop or tablet, save a backup file here and restore it on the other device.</p>
         </div>
@@ -72,7 +136,7 @@ export function SettingsPage() {
           }}><RotateCcw size={18} /> Clear progress</button>
         </div>
       </div>
-      <p className="small muted center section">Abhyas · version 0.1</p>
+      <p className="small muted center section">Abhyas · version 0.2</p>
     </div>
   );
 }

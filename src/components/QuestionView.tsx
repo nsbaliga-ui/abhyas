@@ -2,19 +2,9 @@ import { Keyboard, Calculator } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Question, Response } from '../types';
 import { AR_OPTIONS } from '../lib/check';
-import { makeRng } from '../lib/rng';
+import { optionOrder } from '../lib/order';
 import { Rich } from './Rich';
 import { Keypad, isTouch } from './Keypad';
-
-/** Stable shuffle per question id, so options don't jump around when coming back to a question. */
-function optionOrder(q: Question): number[] {
-  if (q.type !== 'mcq') return [];
-  const idx = q.options.map((_, i) => i);
-  if (q.fixedOrder) return idx;
-  let h = 0;
-  for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) | 0;
-  return makeRng(h).shuffle(idx);
-}
 
 export interface QuestionViewProps {
   q: Question;

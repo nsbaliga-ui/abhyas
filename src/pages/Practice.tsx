@@ -1,16 +1,18 @@
-import { CheckCircle2, Lightbulb, MessageCircle, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Lightbulb, Sparkles, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
-import { bankQuestion, getTopic, getUnit, unitLabel } from '../content';
+import { bankQuestion, getTopic, getUnit, lessonFor, unitLabel } from '../content';
 import { answerText, isAnswered, isCorrect, responseText } from '../lib/check';
 import { nextQuestion, arTopicIds, type Scope } from '../lib/picker';
 import { getState, recordAttempt, update, useAppState, type Mode } from '../lib/store';
 import { sounds } from '../lib/sound';
-import { claudePrompt, copyText } from '../lib/util';
+import type { ChatMsg } from '../lib/gemini';
 import { QuestionView } from '../components/QuestionView';
 import { Scratchpad } from '../components/Scratchpad';
-import { Hints, Modal, Solution, TopBar, useToast } from '../components/ui';
+import { Hints, Modal, Solution, TopBar } from '../components/ui';
+import { Tutor } from '../components/Tutor';
+import { Block } from './Lesson';
 import { AR_OPTIONS } from '../lib/check';
 
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
@@ -56,7 +58,6 @@ export function Practice() {
   const [runKey, setRunKey] = useState(0);
   const setup = useSetup(kind, id, runKey);
   const nav = useNavigate();
-  const toast = useToast();
   const s = useAppState();
 
   const seen = useRef(new Set<string>());
@@ -73,6 +74,10 @@ export function Practice() {
   const [pad, setPad] = useState(false);
   const [done, setDone] = useState(false);
   const [arHelp, setArHelp] = useState(false);
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [chat, setChat] = useState<ChatMsg[]>([]);
+  const [helped, setHelped] = useState(false); // used the Gemini helper before answering
+  const [lessonOpen, setLessonOpen] = useState(false);
   const started = useRef(Date.now());
 
   const sessionLength = s.settings.sessionLength;
@@ -96,6 +101,10 @@ export function Practice() {
       setStatus('answering');
       setEliminated([]);
       setShowSol(false);
+      setTutorOpen(false);
+      setChat([]);
+      setHelped(false);
+      setLessonOpen(false);
       started.current = Date.now();
     },
     [setup],
@@ -127,7 +136,7 @@ export function Practice() {
   const maxTries = q?.type === 'tf' ? 1 : 3;
   const finish = (solved: boolean) => {
     if (!q) return;
-    const firstTry = solved && wrong === 0 && hints === 0;
+    const firstTry = solved && wrong === 0 && hints === 0 && !helped;
     recordAttempt({ q, firstTry, solved, wrongOnce: wrong > 0 || !solved, hints, ms: Date.now() - started.current, mode: setup.mode });
     setResults((r) => [...r, { firstTry, solved }]);
   };
@@ -177,12 +186,9 @@ export function Practice() {
     load(n);
   };
 
-  const askClaude = async () => {
-    if (!q) return;
-    const text = claudePrompt(q, isAnswered(q, response) ? responseText(q, response) : '', q.hints.slice(0, hints));
-    const ok = await copyText(text);
-    toast(ok ? 'Question copied! Paste it into Claude (Ctrl+V, or long-press → Paste).' : 'Could not copy — please try again.');
-    window.open('https://claude.ai/new', '_blank', 'noopener');
+  const openTutor = () => {
+    if (status === 'answering') setHelped(true);
+    setTutorOpen(true);
   };
 
   if (done) {
@@ -210,6 +216,8 @@ export function Practice() {
   const topic = getTopic(q.topicId);
   const level = s.topicStats[q.topicId]?.level ?? 1;
   const mark = status === 'right' ? 'right' : null;
+  const lesson = lessonFor(q.topicId);
+  const hasLesson = !!lesson;
 
   return (
     <div>
@@ -280,14 +288,16 @@ export function Practice() {
                     <button className="btn" onClick={reveal}><Eye size={18} /> Show solution</button>
                   )}
                   <span className="spacer" />
-                  <button className="btn ghost" onClick={askClaude} title="Copy this question to ask Claude"><MessageCircle size={18} /> Ask Claude</button>
+                  {hasLesson && <button className="btn ghost" onClick={() => setLessonOpen(true)}><BookOpen size={18} /> Read the lesson</button>}
+                  <button className="btn ghost" onClick={openTutor}><Sparkles size={18} /> Help me understand</button>
                 </>
               ) : (
                 <>
                   <button className="btn primary big" onClick={next}>{num + 1 >= total ? 'Finish' : 'Next question'} <ArrowRight size={18} /></button>
                   {status === 'right' && !showSol && <button className="btn" onClick={() => setShowSol(true)}>See worked solution</button>}
                   <span className="spacer" />
-                  <button className="btn ghost" onClick={askClaude}><MessageCircle size={18} /> Ask Claude</button>
+                  {hasLesson && <button className="btn ghost" onClick={() => setLessonOpen(true)}><BookOpen size={18} /> Read the lesson</button>}
+                  <button className="btn ghost" onClick={openTutor}><Sparkles size={18} /> Help me understand</button>
                 </>
               )}
             </div>
@@ -295,6 +305,31 @@ export function Practice() {
         </div>
         {pad && <Scratchpad resetKey={q.id} onClose={() => setPad(false)} />}
       </div>
+
+      {tutorOpen && (
+        <Tutor
+          q={q}
+          stage={status}
+          answerSoFar={isAnswered(q, response) ? responseText(q, response) : ''}
+          hintsSeen={q.hints.slice(0, hints)}
+          messages={chat}
+          setMessages={setChat}
+          onClose={() => setTutorOpen(false)}
+        />
+      )}
+
+      {lessonOpen && lesson && (
+        <Modal onClose={() => setLessonOpen(false)} wide>
+          <div className="tutor-head">
+            <BookOpen size={20} color="var(--primary)" />
+            <strong style={{ flex: 1 }}>Lesson: {topic ? `${topic.topic.code} ${topic.topic.title}` : ''}</strong>
+          </div>
+          {lesson.map((b, i) => <Block key={i} b={b} />)}
+          <div className="actions" style={{ justifyContent: 'center' }}>
+            <button className="btn primary big" onClick={() => setLessonOpen(false)}>Back to my question</button>
+          </div>
+        </Modal>
+      )}
 
       {arHelp && (
         <Modal onClose={() => setArHelp(false)}>
