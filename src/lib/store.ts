@@ -46,6 +46,11 @@ export interface Settings {
   breakMinutes: number; // 0 = off
   textSize: 'normal' | 'large';
   sessionLength: number; // questions per practice session
+  // birthday surprise — typed in by a parent, kept on this device only
+  birthdayName: string;
+  birthdayDate: string; // yyyy-mm-dd
+  birthdayMessage: string;
+  birthdayFrom: string;
 }
 
 export type Mode = 'practice' | 'mistakes' | 'test';
@@ -64,6 +69,7 @@ export interface AppState {
   daily: Record<string, number>; // yyyy-mm-dd → ms studied
   lessonsRead: Record<string, number>;
   lastPractice?: { path: string; title: string };
+  birthdaySeen?: number; // year the birthday celebration was last shown automatically
 }
 
 const KEY = 'abhyas:v1';
@@ -71,7 +77,7 @@ const MAX_ATTEMPTS = 4000;
 
 export const defaultState = (): AppState => ({
   version: 1,
-  settings: { theme: 'light', sound: true, animations: true, breakMinutes: 0, textSize: 'normal', sessionLength: 10 },
+  settings: { theme: 'light', sound: true, animations: true, breakMinutes: 0, textSize: 'normal', sessionLength: 10, birthdayName: '', birthdayDate: '', birthdayMessage: '', birthdayFrom: '' },
   studyingNow: ['m8-u9', 'm8-u10', 'm8-p3'],
   topicStats: {},
   attempts: [],

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { SUBJECTS, getUnit, unitHasContent, unitLabel } from '../content';
 import { today, useAppState } from '../lib/store';
 import { fmtDuration } from '../lib/util';
+import { openBirthday } from '../lib/birthday';
+import { BirthdayBanner } from '../components/Birthday';
 
 function greeting() {
   const h = new Date().getHours();
@@ -29,6 +31,8 @@ export function Home() {
           <div className="l">studied today · {todayQs} questions</div>
         </div>
       </div>
+
+      <BirthdayBanner onOpen={openBirthday} />
 
       {s.lastPractice && (
         <Link to={s.lastPractice.path} className="card row" style={{ marginBottom: 16, color: 'var(--ink)' }}>

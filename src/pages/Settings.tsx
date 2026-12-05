@@ -2,6 +2,7 @@ import { Download, Upload, RotateCcw } from 'lucide-react';
 import { useRef } from 'react';
 import { defaultState, exportBackup, importBackup, replaceState, today, update, useAppState, type Settings } from '../lib/store';
 import { downloadFile } from '../lib/util';
+import { openBirthday } from '../lib/birthday';
 import { Seg, Switch, TopBar, useToast } from '../components/ui';
 
 export function SettingsPage() {
@@ -43,6 +44,24 @@ export function SettingsPage() {
         <div className="row">
           <div style={{ flex: 1 }}><strong>Break reminder</strong><div className="small muted">Reminds you to rest your eyes</div></div>
           <Seg value={s.settings.breakMinutes} onChange={(v) => set('breakMinutes', v)} options={[{ v: 0, label: 'Off' }, { v: 30, label: '30 min' }, { v: 45, label: '45 min' }, { v: 60, label: '60 min' }]} />
+        </div>
+      </div>
+
+      <div className="card section stack">
+        <div>
+          <h3>🎂 Birthday surprise (for parents)</h3>
+          <p className="small muted">On her birthday, the app opens with a celebration. These details are saved on this device only (fill them in on each device).</p>
+        </div>
+        <label className="field"><span>Her name</span>
+          <input type="text" value={s.settings.birthdayName} onChange={(e) => set('birthdayName', e.target.value)} placeholder="Name" /></label>
+        <label className="field"><span>Date of birth</span>
+          <input type="date" value={s.settings.birthdayDate} onChange={(e) => set('birthdayDate', e.target.value)} /></label>
+        <label className="field"><span>Your message for her (optional)</span>
+          <textarea rows={3} value={s.settings.birthdayMessage} onChange={(e) => set('birthdayMessage', e.target.value)} placeholder="Happy birthday! We are so proud of you…" /></label>
+        <label className="field"><span>From (optional)</span>
+          <input type="text" value={s.settings.birthdayFrom} onChange={(e) => set('birthdayFrom', e.target.value)} placeholder="Mumma & Papa" /></label>
+        <div>
+          <button className="btn" onClick={openBirthday} disabled={!s.settings.birthdayDate}>Preview the surprise</button>
         </div>
       </div>
 

@@ -1,7 +1,9 @@
 import { BarChart3, BookOpen, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { addStudyTime, useAppState } from './lib/store';
+import { addStudyTime, update, useAppState } from './lib/store';
+import { birthdayInfo } from './lib/birthday';
+import { BirthdayCelebration } from './components/Birthday';
 import { Modal } from './components/ui';
 import { Home } from './pages/Home';
 import { Subject } from './pages/Subject';
@@ -86,6 +88,22 @@ export function App() {
   }, [loc.pathname]);
   const mistakes = Object.keys(s.mistakes).length;
 
+  // birthday: open the celebration by itself the first time the app is opened that day
+  const [bday, setBday] = useState(false);
+  useEffect(() => {
+    const info = birthdayInfo();
+    if (info?.isToday && s.birthdaySeen !== info.year) setBday(true);
+    const open = () => setBday(true);
+    window.addEventListener('abhyas:birthday', open);
+    return () => window.removeEventListener('abhyas:birthday', open);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const closeBday = () => {
+    setBday(false);
+    const info = birthdayInfo();
+    if (info?.isToday) update((st) => { st.birthdaySeen = info.year; });
+  };
+
   return (
     <div className="shell">
       <nav className="sidebar" aria-label="Main">
@@ -127,6 +145,7 @@ export function App() {
           </NavLink>
         ))}
       </nav>
+      {bday && <BirthdayCelebration onClose={closeBday} />}
       {showBreak && (
         <Modal onClose={() => setShowBreak(false)}>
           <div className="center">
