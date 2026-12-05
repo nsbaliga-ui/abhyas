@@ -1,4 +1,4 @@
-import { CheckCircle2, Lightbulb, Sparkles, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Lightbulb, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
@@ -7,11 +7,10 @@ import { answerText, isAnswered, isCorrect, responseText } from '../lib/check';
 import { nextQuestion, arTopicIds, type Scope } from '../lib/picker';
 import { getState, recordAttempt, update, useAppState, type Mode } from '../lib/store';
 import { sounds } from '../lib/sound';
-import type { ChatMsg } from '../lib/gemini';
 import { QuestionView } from '../components/QuestionView';
 import { Scratchpad } from '../components/Scratchpad';
 import { Hints, Modal, Solution, TopBar } from '../components/ui';
-import { Tutor } from '../components/Tutor';
+import { HelpPanel } from '../components/HelpPanel';
 import { Block } from './Lesson';
 import { AR_OPTIONS } from '../lib/check';
 
@@ -74,9 +73,8 @@ export function Practice() {
   const [pad, setPad] = useState(false);
   const [done, setDone] = useState(false);
   const [arHelp, setArHelp] = useState(false);
-  const [tutorOpen, setTutorOpen] = useState(false);
-  const [chat, setChat] = useState<ChatMsg[]>([]);
-  const [helped, setHelped] = useState(false); // used the Gemini helper before answering
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helped, setHelped] = useState(false); // opened "what is this asking?" before answering
   const [lessonOpen, setLessonOpen] = useState(false);
   const started = useRef(Date.now());
 
@@ -101,8 +99,7 @@ export function Practice() {
       setStatus('answering');
       setEliminated([]);
       setShowSol(false);
-      setTutorOpen(false);
-      setChat([]);
+      setHelpOpen(false);
       setHelped(false);
       setLessonOpen(false);
       started.current = Date.now();
@@ -186,9 +183,9 @@ export function Practice() {
     load(n);
   };
 
-  const openTutor = () => {
+  const openHelp = () => {
     if (status === 'answering') setHelped(true);
-    setTutorOpen(true);
+    setHelpOpen(true);
   };
 
   if (done) {
@@ -289,7 +286,7 @@ export function Practice() {
                   )}
                   <span className="spacer" />
                   {hasLesson && <button className="btn ghost" onClick={() => setLessonOpen(true)}><BookOpen size={18} /> Read the lesson</button>}
-                  <button className="btn ghost" onClick={openTutor}><Sparkles size={18} /> Help me understand</button>
+                  <button className="btn ghost" onClick={openHelp}><HelpCircle size={18} /> What is this asking?</button>
                 </>
               ) : (
                 <>
@@ -297,7 +294,7 @@ export function Practice() {
                   {status === 'right' && !showSol && <button className="btn" onClick={() => setShowSol(true)}>See worked solution</button>}
                   <span className="spacer" />
                   {hasLesson && <button className="btn ghost" onClick={() => setLessonOpen(true)}><BookOpen size={18} /> Read the lesson</button>}
-                  <button className="btn ghost" onClick={openTutor}><Sparkles size={18} /> Help me understand</button>
+                  <button className="btn ghost" onClick={openHelp}><HelpCircle size={18} /> What is this asking?</button>
                 </>
               )}
             </div>
@@ -306,15 +303,14 @@ export function Practice() {
         {pad && <Scratchpad resetKey={q.id} onClose={() => setPad(false)} />}
       </div>
 
-      {tutorOpen && (
-        <Tutor
+      {helpOpen && (
+        <HelpPanel
           q={q}
-          stage={status}
           answerSoFar={isAnswered(q, response) ? responseText(q, response) : ''}
           hintsSeen={q.hints.slice(0, hints)}
-          messages={chat}
-          setMessages={setChat}
-          onClose={() => setTutorOpen(false)}
+          hasLesson={hasLesson}
+          onLesson={() => { setHelpOpen(false); setLessonOpen(true); }}
+          onClose={() => setHelpOpen(false)}
         />
       )}
 

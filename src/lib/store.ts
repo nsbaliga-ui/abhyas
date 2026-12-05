@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import type { Level, Question } from '../types';
-import { DEFAULT_MODEL } from './gemini';
 
 export interface TopicStat {
   attempts: number;
@@ -47,8 +46,6 @@ export interface Settings {
   breakMinutes: number; // 0 = off
   textSize: 'normal' | 'large';
   sessionLength: number; // questions per practice session
-  geminiKey: string; // parent's free Gemini key; kept on this device only
-  geminiModel: string;
 }
 
 export type Mode = 'practice' | 'mistakes' | 'test';
@@ -74,7 +71,7 @@ const MAX_ATTEMPTS = 4000;
 
 export const defaultState = (): AppState => ({
   version: 1,
-  settings: { theme: 'light', sound: true, animations: true, breakMinutes: 0, textSize: 'normal', sessionLength: 10, geminiKey: '', geminiModel: DEFAULT_MODEL },
+  settings: { theme: 'light', sound: true, animations: true, breakMinutes: 0, textSize: 'normal', sessionLength: 10 },
   studyingNow: ['m8-u9', 'm8-u10', 'm8-p3'],
   topicStats: {},
   attempts: [],
@@ -90,7 +87,8 @@ export const defaultState = (): AppState => ({
 function migrate(raw: any): AppState {
   const base = defaultState();
   if (!raw || typeof raw !== 'object') return base;
-  return { ...base, ...raw, settings: { ...base.settings, ...(raw.settings ?? {}) } };
+  const { geminiKey: _k, geminiModel: _m, ...settings } = raw.settings ?? {};
+  return { ...base, ...raw, settings: { ...base.settings, ...settings } };
 }
 
 function load(): AppState {
@@ -234,17 +232,14 @@ export function addStudyTime(ms: number) {
 }
 
 export function exportBackup(): string {
-  // the Gemini key stays on this device: it is not put into backup files
-  const safe = { ...state, settings: { ...state.settings, geminiKey: '' } };
-  return JSON.stringify({ app: 'abhyas', exportedAt: new Date().toISOString(), state: safe }, null, 1);
+  return JSON.stringify({ app: 'abhyas', exportedAt: new Date().toISOString(), state }, null, 1);
 }
 
 export function importBackup(text: string): boolean {
   try {
     const data = JSON.parse(text);
     if (data?.app !== 'abhyas' || !data.state) return false;
-    const keep = { geminiKey: state.settings.geminiKey, geminiModel: state.settings.geminiModel };
-    replaceState({ ...data.state, settings: { ...(data.state.settings ?? {}), ...keep } });
+    replaceState(data.state);
     return true;
   } catch {
     return false;

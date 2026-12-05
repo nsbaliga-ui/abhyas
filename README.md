@@ -17,7 +17,7 @@ Keep the black window open while using the app. Close it when finished.
 - **My progress page:** strong and weak topics, and time studied each day.
 - **My questions:** add questions from homework, with no coding.
 - **Rough-work pad:** for the stylus. Once a pen is detected, palm touches are ignored.
-- **Help me understand:** an in-app Gemini tutor on every question (explains what the question asks, step by step, without giving the answer away). Needs internet and a free Gemini key from aistudio.google.com/apikey, pasted into Settings on each device. The key is stored on the device only and is not included in backups.
+- **What is this asking?:** built-in help on every question (no AI, works offline): what you are given, what you must find, how to start, what the answer should look like, key words explained, and a similar example solved step by step. Explanations live in `src/content/explain.ts`; every question recipe must have one (a test checks this). A "Still stuck? Ask Gemini" button copies the question and opens the Gemini website (Google allows under-18s there only with a parent-supervised account).
 - **Read the lesson:** opens the lesson for that topic without leaving the question.
 - **Settings:** light/dark theme, sounds, animations, break reminder, and backup/restore to move progress between devices.
 

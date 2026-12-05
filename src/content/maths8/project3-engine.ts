@@ -1,6 +1,9 @@
 import type { Generator } from '../../types';
 import { arQuestion } from '../genkit';
 
+/** "A square" but "An equilateral triangle" */
+const an = (name: string) => (/^[aeiou]/i.test(name) ? 'An' : 'A') + ' ' + name;
+
 const T = 'm8-p3';
 const POLYS: [number, string][] = [[3, 'equilateral triangle'], [4, 'square'], [5, 'regular pentagon'], [6, 'regular hexagon'], [8, 'regular octagon'], [10, 'regular decagon'], [12, 'regular dodecagon (12 sides)']];
 const interior = (k: number) => ((k - 2) * 180) / k;
@@ -63,7 +66,7 @@ export const generators: Generator[] = [
       const ang = interior(k);
       const tiles = Number.isInteger(360 / ang);
       return {
-        type: 'tf', prompt: `A ${name} tessellates on its own (no gaps, no overlaps).`, answer: tiles,
+        type: 'tf', prompt: `${an(name)} tessellates on its own (no gaps, no overlaps).`, answer: tiles,
         hints: [`Each interior angle of a ${name} is ${ang}°. At a meeting point the angles must add to exactly 360°.`, `Does ${ang}° divide exactly into 360°?`],
         solution: [`360 ÷ ${ang} = ${Number.isInteger(360 / ang) ? 360 / ang : (360 / ang).toFixed(2) + '…'}`, tiles ? 'A whole number → it tessellates. True.' : 'Not a whole number → gaps are left. False.'],
       };
@@ -90,10 +93,10 @@ export const generators: Generator[] = [
       const [k2, name2] = r.pick(noList);
       const ang = interior(k);
       return arQuestion(r, {
-        aTrue: `A ${name} tessellates on its own.`,
-        aFalse: `A ${name2} tessellates on its own.`,
+        aTrue: `${an(name)} tessellates on its own.`,
+        aFalse: `${an(name2)} tessellates on its own.`,
         rExplains: `Each angle of a ${name} is ${ang}°, and ${360 / ang} × ${ang}° = 360°.`,
-        rUnrelated: `A ${name} has ${k} equal sides.`,
+        rUnrelated: `${an(name)} has ${k} equal sides.`,
         rFalse: `Each angle of a ${name} is ${ang + 10}°.`,
         whyATrue: `${360 / ang} corners of ${ang}° fit exactly round a point`,
         whyAFalse: `each angle is ${interior(k2)}°, and 360 ÷ ${interior(k2)} is not a whole number`,
