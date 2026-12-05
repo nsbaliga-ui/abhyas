@@ -1,4 +1,4 @@
-import { CheckCircle2, Lightbulb, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Copy, Lightbulb, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
@@ -9,7 +9,8 @@ import { getState, recordAttempt, update, useAppState, type Mode } from '../lib/
 import { sounds } from '../lib/sound';
 import { QuestionView } from '../components/QuestionView';
 import { Scratchpad } from '../components/Scratchpad';
-import { Hints, Modal, Solution, TopBar } from '../components/ui';
+import { Hints, Modal, Solution, TopBar, useToast } from '../components/ui';
+import { copyText, questionPlain } from '../lib/util';
 import { HelpPanel } from '../components/HelpPanel';
 import { Block } from './Lesson';
 import { AR_OPTIONS } from '../lib/check';
@@ -58,6 +59,7 @@ export function Practice() {
   const setup = useSetup(kind, id, runKey);
   const nav = useNavigate();
   const s = useAppState();
+  const toast = useToast();
 
   const seen = useRef(new Set<string>());
   const [q, setQ] = useState<Question | null>(null);
@@ -183,6 +185,12 @@ export function Practice() {
     load(n);
   };
 
+  const copyQuestion = async () => {
+    if (!q) return;
+    const ok = await copyText(questionPlain(q).join('\n'));
+    toast(ok ? 'Question copied! You can paste it anywhere.' : 'Could not copy — please try again.');
+  };
+
   const openHelp = () => {
     if (status === 'answering') setHelped(true);
     setHelpOpen(true);
@@ -248,6 +256,7 @@ export function Practice() {
               {setup.mode === 'practice' && <span className="chip">{LEVEL[level]}</span>}
               {q.source === 'custom' && <span className="chip ok">My question</span>}
               <span className="spacer" />
+              <button className="btn small ghost" onClick={copyQuestion} title="Copy this question" aria-label="Copy this question"><Copy size={16} /> Copy</button>
               {q.type === 'ar' && (
                 <button className="btn small ghost" onClick={() => setArHelp(true)}><HelpCircle size={16} /> How to solve A&R</button>
               )}
