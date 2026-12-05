@@ -13,7 +13,7 @@ export function Mistakes() {
 
   return (
     <div style={{ maxWidth: 820 }}>
-      <TopBar title="Mistake notebook" crumb="Questions you found tricky — get one right without hints to clear it" />
+      <TopBar title="Mistake notebook" crumb="Questions you found tricky — get one right on your first go to clear it (hints are OK)" />
       <div className="row" style={{ marginBottom: 16 }}>
         <div className="card stat" style={{ flex: 1 }}><div className="v">{entries.length}</div><div className="l">to fix</div></div>
         <div className="card stat" style={{ flex: 1 }}><div className="v" style={{ color: 'var(--good)' }}>{s.mastered}</div><div className="l">fixed so far</div></div>

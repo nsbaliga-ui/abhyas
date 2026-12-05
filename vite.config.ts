@@ -6,6 +6,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 // localhost and on GitHub Pages (https://<user>.github.io/<repo>/).
 export default defineConfig({
   base: './',
+  define: {
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [
     react(),
     VitePWA({

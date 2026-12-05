@@ -72,7 +72,7 @@ export function SettingsPage() {
           }}><RotateCcw size={18} /> Clear progress</button>
         </div>
       </div>
-      <p className="small muted center section">Abhyas · version 0.2</p>
+      <p className="small muted center section">Abhyas · version 0.3 · updated {new Date(__BUILD_TIME__).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
     </div>
   );
 }

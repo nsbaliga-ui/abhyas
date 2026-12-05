@@ -64,7 +64,7 @@ export function Practice() {
   const seen = useRef(new Set<string>());
   const [q, setQ] = useState<Question | null>(null);
   const [num, setNum] = useState(0);
-  const [results, setResults] = useState<{ firstTry: boolean; solved: boolean }[]>([]);
+  const [results, setResults] = useState<{ firstTry: boolean; solved: boolean; fixed: boolean }[]>([]);
   const [response, setResponse] = useState<Response>(null);
   const [wrong, setWrong] = useState(0);
   const [hints, setHints] = useState(0);
@@ -137,7 +137,7 @@ export function Practice() {
     if (!q) return;
     const firstTry = solved && wrong === 0 && hints === 0 && !helped;
     recordAttempt({ q, firstTry, solved, wrongOnce: wrong > 0 || !solved, hints, ms: Date.now() - started.current, mode: setup.mode });
-    setResults((r) => [...r, { firstTry, solved }]);
+    setResults((r) => [...r, { firstTry, solved, fixed: solved && wrong === 0 }]);
   };
 
   const check = () => {
@@ -161,7 +161,7 @@ export function Practice() {
       setShowSol(true);
       // record with the updated wrong count
       recordAttempt({ q, firstTry: false, solved: false, wrongOnce: true, hints, ms: Date.now() - started.current, mode: setup.mode });
-      setResults((r) => [...r, { firstTry: false, solved: false }]);
+      setResults((r) => [...r, { firstTry: false, solved: false, fixed: false }]);
     } else if (hints < q.hints.length) {
       setHints((h) => Math.max(h, w));
     }
@@ -199,6 +199,7 @@ export function Practice() {
   if (done) {
     const ft = results.filter((r) => r.firstTry).length;
     const solved = results.filter((r) => r.solved).length;
+    const fixed = results.filter((r) => r.fixed).length;
     return (
       <div style={{ maxWidth: 640 }}>
         <TopBar back={setup.back} title={setup.title} crumb={setup.crumb} />
@@ -207,8 +208,8 @@ export function Practice() {
           <h2 style={{ marginTop: 8 }}>Session complete!</h2>
           {setup.mode === 'mistakes' ? (
             <>
-              <p style={{ fontSize: '1.2rem' }}><strong>{ft}</strong> of {results.length} fixed and removed from your notebook</p>
-              {results.length - ft > 0 && <p className="muted">{results.length - ft} still in your notebook. Try them again later, without hints.</p>}
+              <p style={{ fontSize: '1.2rem' }}><strong>{fixed}</strong> of {results.length} fixed and removed from your notebook</p>
+              {results.length - fixed > 0 && <p className="muted">{results.length - fixed} still in your notebook. Try them again later — get them right on your first go.</p>}
             </>
           ) : (
             <>
@@ -283,9 +284,9 @@ export function Practice() {
             {status === 'right' && (
               <div className="feedback good">
                 <div className="title"><CheckCircle2 size={22} /> {wrong === 0 && hints === 0 ? 'Correct — brilliant!' : 'Correct — well done for sticking with it!'}</div>
-                {setup.mode === 'mistakes' && (wrong === 0 && hints === 0 && !helped
+                {setup.mode === 'mistakes' && (wrong === 0
                   ? <div>Fixed! This one is out of your mistake notebook.</div>
-                  : <div>It stays in your notebook for now. Next time, try it without hints to clear it.</div>)}
+                  : <div>It stays in your notebook because the first try was wrong. Get it right on your first go next time to clear it.</div>)}
               </div>
             )}
             {status === 'revealed' && (

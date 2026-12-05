@@ -208,7 +208,8 @@ export function recordAttempt(p: {
     // mistake notebook
     const existing = s.mistakes[p.q.id];
     if (p.mode === 'mistakes' && existing) {
-      if (p.firstTry) {
+      // fixed = right on her first go (hints are fine); a wrong try first keeps it in the notebook
+      if (p.solved && !p.wrongOnce) {
         existing.rightInRow++;
         existing.lastAt = Date.now();
         if (existing.rightInRow >= 1) {

@@ -5,9 +5,13 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 import { App } from './App';
 import { ToastProvider } from './components/ui';
+import { registerSW } from 'virtual:pwa-register';
 
 // Ask the browser to keep our saved progress even when storage is low.
 navigator.storage?.persist?.().catch(() => {});
+
+// When a new version is published, switch to it straight away (the page reloads once).
+registerSW({ immediate: true });
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
