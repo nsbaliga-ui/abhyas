@@ -88,7 +88,15 @@ function migrate(raw: any): AppState {
   const base = defaultState();
   if (!raw || typeof raw !== 'object') return base;
   const { geminiKey: _k, geminiModel: _m, ...settings } = raw.settings ?? {};
-  return { ...base, ...raw, settings: { ...base.settings, ...settings } };
+  const out: AppState = { ...base, ...raw, settings: { ...base.settings, ...settings } };
+  // one right answer now clears a mistake: tidy up ones already answered right under the old "twice" rule
+  for (const [id, e] of Object.entries(out.mistakes ?? {})) {
+    if (e.rightInRow >= 1) {
+      delete out.mistakes[id];
+      out.mastered = (out.mastered ?? 0) + 1;
+    }
+  }
+  return out;
 }
 
 function load(): AppState {
@@ -203,7 +211,7 @@ export function recordAttempt(p: {
       if (p.firstTry) {
         existing.rightInRow++;
         existing.lastAt = Date.now();
-        if (existing.rightInRow >= 2) {
+        if (existing.rightInRow >= 1) {
           delete s.mistakes[p.q.id];
           s.mastered++;
         }

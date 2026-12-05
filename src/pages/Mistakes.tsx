@@ -13,7 +13,7 @@ export function Mistakes() {
 
   return (
     <div style={{ maxWidth: 820 }}>
-      <TopBar title="Mistake notebook" crumb="Questions you found tricky — fix each one twice in a row to clear it" />
+      <TopBar title="Mistake notebook" crumb="Questions you found tricky — get one right without hints to clear it" />
       <div className="row" style={{ marginBottom: 16 }}>
         <div className="card stat" style={{ flex: 1 }}><div className="v">{entries.length}</div><div className="l">to fix</div></div>
         <div className="card stat" style={{ flex: 1 }}><div className="v" style={{ color: 'var(--good)' }}>{s.mastered}</div><div className="l">fixed so far</div></div>
@@ -35,7 +35,7 @@ export function Mistakes() {
                       <div key={e.qid} className="list-row">
                         <div style={{ flex: 1, minWidth: 0 }}>
                           {q.type === 'ar' ? <span><strong>A&R: </strong><Rich inline text={q.assertion} /></span> : <Rich inline text={q.prompt.split('\n')[0]} />}
-                          <div className="small muted">{e.rightInRow === 1 ? 'Right once — one more to clear it!' : `Added ${new Date(e.addedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}</div>
+                          <div className="small muted">{`Added ${new Date(e.addedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}</div>
                         </div>
                         <button className="btn ghost icon-only" aria-label="Remove" title="Remove from notebook"
                           onClick={() => update((st) => { delete st.mistakes[e.qid]; })}><Trash2 size={18} /></button>

@@ -197,11 +197,22 @@ export function Practice() {
         <div className="card center celebrate" style={{ padding: 28 }}>
           <PartyPopper size={48} color="var(--accent)" />
           <h2 style={{ marginTop: 8 }}>Session complete!</h2>
-          <p style={{ fontSize: '1.2rem' }}><strong>{ft}</strong> of {results.length} right first time</p>
-          <p className="muted">{solved - ft > 0 && `${solved - ft} more solved with hints or a second try. `}
-            {results.length - solved > 0 && `${results.length - solved} added to your mistake notebook to try again later.`}</p>
+          {setup.mode === 'mistakes' ? (
+            <>
+              <p style={{ fontSize: '1.2rem' }}><strong>{ft}</strong> of {results.length} fixed and removed from your notebook</p>
+              {results.length - ft > 0 && <p className="muted">{results.length - ft} still in your notebook. Try them again later, without hints.</p>}
+            </>
+          ) : (
+            <>
+              <p style={{ fontSize: '1.2rem' }}><strong>{ft}</strong> of {results.length} right first time</p>
+              <p className="muted">{solved - ft > 0 && `${solved - ft} more solved with hints or a second try. `}
+                {results.length - solved > 0 && `${results.length - solved} added to your mistake notebook to try again later.`}</p>
+            </>
+          )}
           <div className="actions" style={{ justifyContent: 'center' }}>
-            <button className="btn primary big" onClick={() => setRunKey((k) => k + 1)}>{setup.mode === 'mistakes' ? 'Keep fixing' : `${sessionLength} more questions`}</button>
+            {(setup.mode !== 'mistakes' || Object.keys(s.mistakes).length > 0) && (
+              <button className="btn primary big" onClick={() => setRunKey((k) => k + 1)}>{setup.mode === 'mistakes' ? 'Keep fixing' : `${sessionLength} more questions`}</button>
+            )}
             <button className="btn big" onClick={() => nav(setup.back)}>Done</button>
           </div>
         </div>
@@ -263,6 +274,9 @@ export function Practice() {
             {status === 'right' && (
               <div className="feedback good">
                 <div className="title"><CheckCircle2 size={22} /> {wrong === 0 && hints === 0 ? 'Correct — brilliant!' : 'Correct — well done for sticking with it!'}</div>
+                {setup.mode === 'mistakes' && (wrong === 0 && hints === 0 && !helped
+                  ? <div>Fixed! This one is out of your mistake notebook.</div>
+                  : <div>It stays in your notebook for now. Next time, try it without hints to clear it.</div>)}
               </div>
             )}
             {status === 'revealed' && (
