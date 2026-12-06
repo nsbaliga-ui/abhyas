@@ -1,5 +1,10 @@
-import type { Card, Generator, LessonBlock, Question, Topic, Unit, UnitContent } from '../types';
-import { UNITS, BOOK_TITLE } from './maths8/book';
+import type { Card, Generator, LessonBlock, Question, SubjectId, Topic, Unit, UnitContent } from '../types';
+import { UNITS as MATHS_UNITS, BOOK_TITLE } from './maths8/book';
+import { MR_UNITS, MR_BOOK_TITLE } from './marathi7/book';
+import * as mr8 from './marathi7/lesson8';
+import * as mr9 from './marathi7/lesson9';
+import * as mr10 from './marathi7/lesson10';
+import * as mrgr from './marathi7/grammar';
 import * as u9 from './maths8/unit9';
 import { generators as u9gen } from './maths8/unit9-gen';
 import * as u10 from './maths8/unit10';
@@ -15,7 +20,14 @@ const CONTENT: Record<string, UnitContent> = {
   'm8-u10': { lessons: u10.lessons, questions: u10.questions, generators: [...u10.generators, ...u10engine], cards: u10.cards },
   'm8-p3': { lessons: p3.lessons, questions: p3.questions, generators: p3engine, cards: p3.cards },
   skills: { lessons: skills.lessons, questions: skills.questions, generators: [], cards: skills.cards },
+  // Marathi (Sulabhbharati 7)
+  'mr7-l8': { lessons: mr8.lessons, questions: mr8.questions, generators: [], cards: mr8.cards },
+  'mr7-l9': { lessons: mr9.lessons, questions: mr9.questions, generators: [], cards: mr9.cards },
+  'mr7-l10': { lessons: mr10.lessons, questions: mr10.questions, generators: [], cards: mr10.cards },
+  'mr7-gr': { lessons: mrgr.lessons, questions: mrgr.questions, generators: mrgr.generators, cards: mrgr.cards },
 };
+
+export const UNITS: Unit[] = [...MATHS_UNITS, ...MR_UNITS];
 
 export interface Subject {
   id: string;
@@ -28,14 +40,17 @@ export interface Subject {
 
 export const SUBJECTS: Subject[] = [
   { id: 'maths', name: 'Mathematics', available: true, path: '/maths', book: BOOK_TITLE, color: '#4f46e5' },
-  { id: 'marathi', name: 'Marathi', available: false, color: '#db2777' },
+  { id: 'marathi', name: 'Marathi', available: true, path: '/marathi', book: MR_BOOK_TITLE, color: '#db2777' },
   { id: 'science', name: 'Science', available: false, color: '#059669' },
   { id: 'ss', name: 'Social Science', available: false, color: '#d97706' },
   { id: 'english', name: 'English', available: false, color: '#0284c7' },
   { id: 'hindi', name: 'Hindi', available: false, color: '#dc2626' },
 ];
 
-export { UNITS, BOOK_TITLE };
+export { BOOK_TITLE, MR_BOOK_TITLE };
+
+export const unitsOf = (subject: SubjectId) => UNITS.filter((u) => u.subject === subject);
+export const subjectOf = (u: Unit) => SUBJECTS.find((s) => s.id === u.subject)!;
 
 const topicIndex = new Map<string, { unit: Unit; topic: Topic }>();
 for (const unit of UNITS) for (const topic of unit.topics) topicIndex.set(topic.id, { unit, topic });
@@ -44,7 +59,9 @@ export const getUnit = (id: string) => UNITS.find((u) => u.id === id);
 export const getTopic = (id: string) => topicIndex.get(id);
 
 export const unitLabel = (u: Unit) =>
-  u.kind === 'unit' ? `Unit ${u.number}` : u.kind === 'project' ? `Project ${u.number}` : 'Skills';
+  u.subject === 'marathi'
+    ? u.kind === 'grammar' ? 'व्याकरण' : `पाठ ${u.number}`
+    : u.kind === 'unit' ? `Unit ${u.number}` : u.kind === 'project' ? `Project ${u.number}` : 'Skills';
 
 export const lessonFor = (topicId: string): LessonBlock[] | undefined => {
   const t = getTopic(topicId);

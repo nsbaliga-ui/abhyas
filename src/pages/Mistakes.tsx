@@ -27,7 +27,7 @@ export function Mistakes() {
             const t = getTopic(tid);
             return (
               <div key={tid} className="section" style={{ marginTop: 16 }}>
-                <h3>{t ? `${unitLabel(t.unit)} · ${t.topic.code} ${t.topic.title}` : tid}</h3>
+                <h3>{t ? `${unitLabel(t.unit)} · ${t.topic.code === unitLabel(t.unit) || t.topic.title.startsWith(t.topic.code) ? '' : t.topic.code + ' '}${t.topic.title}` : tid}</h3>
                 <div className="card" style={{ padding: '4px 14px' }}>
                   {list.map((e) => {
                     const q = bankQuestion(e.qid) ?? e.q;

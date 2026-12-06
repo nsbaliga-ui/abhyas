@@ -54,12 +54,12 @@ export function Home() {
           <Link to="/maths" className="small">Change</Link>
         </div>
         {current.length === 0 ? (
-          <div className="card muted">Pick the units you're studying in class from the <Link to="/maths">Maths book</Link> (tap the ☆ star).</div>
+          <div className="card muted">Pick the units you're studying in class from the <Link to="/maths">Maths</Link> or <Link to="/marathi">Marathi</Link> book (tap the ☆ star).</div>
         ) : (
           <div className="grid two">
             {current.map((u) => (
               <Link key={u!.id} to={`/unit/${u!.id}`} className="tile">
-                <div className="muted small">{unitLabel(u!)} · Maths</div>
+                <div className="muted small">{unitLabel(u!)} · {u!.subject === 'marathi' ? 'मराठी' : 'Maths'}</div>
                 <div className="t">{u!.title}</div>
                 <div className="d">{unitHasContent(u!.id, s.customQuestions) ? `${u!.topics.length} topic${u!.topics.length > 1 ? 's' : ''} · Learn & practise` : 'Content coming soon'}</div>
               </Link>

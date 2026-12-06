@@ -99,7 +99,7 @@ export function buildTest(topicIds: string[], count: number, includeAR: boolean,
   const normal = count - arTarget;
 
   const pickFor = (topicId: string, level: Level, ar: boolean): Question | null => {
-    const bank = bankFor(topicId, s.customQuestions).filter((q) => !used.has(q.id) && (q.type === 'ar') === ar);
+    const bank = bankFor(topicId, s.customQuestions).filter((q) => !used.has(q.id) && q.type !== 'write' && (q.type === 'ar') === ar);
     const gens = generatorsFor(topicId).filter((g) => isARGenerator(g) === ar);
     for (const tol of [0, 1, 2]) {
       const b = bank.filter((q) => Math.abs(q.level - level) <= tol);

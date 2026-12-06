@@ -28,7 +28,7 @@ export function MyQuestions() {
             return (
               <div key={q.id} className="list-row">
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="small muted">{t ? `${unitLabel(t.unit)} · ${t.topic.code} ${t.topic.title}` : ''}</div>
+                  <div className="small muted">{t ? `${unitLabel(t.unit)} · ${t.topic.code === unitLabel(t.unit) || t.topic.title.startsWith(t.topic.code) ? '' : t.topic.code + ' '}${t.topic.title}` : ''}</div>
                   {q.type === 'ar' ? <Rich inline text={`A: ${q.assertion}`} /> : <Rich inline text={q.prompt.split('\n')[0]} />}
                 </div>
                 <Link to={`/my-questions/${encodeURIComponent(q.id)}`} className="btn ghost icon-only" aria-label="Edit"><Pencil size={18} /></Link>
@@ -74,7 +74,7 @@ export function QuestionEditor() {
   const existing = qid !== 'new' ? s.customQuestions.find((q) => q.id === decodeURIComponent(qid!)) : undefined;
 
   const [topicId, setTopicId] = useState(existing?.topicId ?? params.get('topic') ?? 'm8-u9-1');
-  const [kind, setKind] = useState<Kind>(existing?.type ?? 'input');
+  const [kind, setKind] = useState<Kind>(existing && existing.type !== 'match' && existing.type !== 'write' ? existing.type : 'input');
   const [level, setLevel] = useState<Level>(existing?.level ?? 2);
   const [prompt, setPrompt] = useState(existing?.prompt ?? '');
   const [options, setOptions] = useState<string[]>(existing?.type === 'mcq' ? existing.options.concat(['', '', '', '']).slice(0, 4) : ['', '', '', '']);

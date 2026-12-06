@@ -44,7 +44,21 @@ export interface InputQ extends QBase {
   prefix?: string;
   suffix?: string;
 }
-export type Question = MCQ | TFQ | ARQ | InputQ;
+/** जोड्या जुळवा: each left item belongs with the right item at the same index (the right column is shuffled on screen). */
+export interface MatchQ extends QBase {
+  type: 'match';
+  pairs: [string, string][];
+  leftTitle?: string;
+  rightTitle?: string;
+}
+/** Written in her notebook, then compared with a model answer and self-marked. */
+export interface WriteQ extends QBase {
+  type: 'write';
+  model: string;
+  /** Optional English meaning of the model answer */
+  modelEn?: string;
+}
+export type Question = MCQ | TFQ | ARQ | InputQ | MatchQ | WriteQ;
 
 export type Response = number | boolean | string | null;
 
@@ -72,7 +86,13 @@ export type LessonBlock =
   | { type: 'tip'; text: string }
   | { type: 'mistake'; text: string }
   | { type: 'figure'; svg: string; caption?: string }
-  | { type: 'tiler' };
+  | { type: 'tiler' }
+  /** Word meanings: Marathi word, English meaning, optional simple Marathi meaning */
+  | { type: 'vocab'; title?: string; words: { mr: string; en: string; mrm?: string }[] }
+  /** The same idea in Marathi and English, side by side */
+  | { type: 'bi'; title?: string; mr: string; en: string }
+  /** Model answers she can reveal one by one */
+  | { type: 'qa'; title?: string; items: { q: string; a: string; en?: string }[] };
 
 export interface Card {
   front: string;
@@ -85,9 +105,12 @@ export interface Topic {
   title: string;
 }
 
+export type SubjectId = 'maths' | 'marathi';
+
 export interface Unit {
   id: string;
-  kind: 'unit' | 'project' | 'skills';
+  subject: SubjectId;
+  kind: 'unit' | 'project' | 'skills' | 'grammar';
   number: number;
   title: string;
   strand: string;

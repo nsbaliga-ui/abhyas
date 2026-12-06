@@ -11,7 +11,7 @@ import type { Question } from '../src/types';
 function validate(q: Question) {
   expect(getTopic(q.topicId), `topic of ${q.id}`).toBeTruthy();
   expect(q.hints.length, `hints of ${q.id}`).toBeGreaterThan(0);
-  expect(q.solution.length, `solution of ${q.id}`).toBeGreaterThan(0);
+  if (q.type !== 'write') expect(q.solution.length, `solution of ${q.id}`).toBeGreaterThan(0);
   expect(JSON.stringify(q)).not.toMatch(/NaN|undefined|Infinity/);
   switch (q.type) {
     case 'mcq':
@@ -32,7 +32,19 @@ function validate(q: Question) {
     case 'input':
       expect(checkTyped(q.answer, typedAnswerFor(q.answer)), `round trip ${q.id} ${JSON.stringify(q.answer)}`).toBe(true);
       break;
+    case 'match': {
+      expect(q.pairs.length, q.id).toBeGreaterThanOrEqual(3);
+      expect(new Set(q.pairs.map((p) => p[0])).size, `left side of ${q.id}`).toBe(q.pairs.length);
+      expect(new Set(q.pairs.map((p) => p[1])).size, `right side of ${q.id}`).toBe(q.pairs.length);
+      expect(isCorrect(q, q.pairs.map((_, i) => i).join(',')), q.id).toBe(true);
+      break;
+    }
+    case 'write':
+      expect(q.model.length, q.id).toBeGreaterThan(3);
+      expect(isCorrect(q, true)).toBe(true);
+      break;
   }
+  if (q.type === 'mcq' && q.topicId.startsWith('mr')) expect(q.options.length, `options of ${q.id}`).toBeGreaterThanOrEqual(3);
 }
 
 describe('answer checking', () => {
@@ -78,7 +90,7 @@ describe('question bank', () => {
     for (const q of ALL_BANK) validate(q);
   });
   it('content units have lessons for every topic', () => {
-    for (const id of ['m8-u9', 'm8-u10', 'm8-p3', 'skills']) {
+    for (const id of ['m8-u9', 'm8-u10', 'm8-p3', 'skills', 'mr7-l8', 'mr7-l9', 'mr7-l10', 'mr7-gr']) {
       const u = UNITS.find((x) => x.id === id)!;
       for (const t of u.topics) expect(lessonFor(t.id), t.id).toBeTruthy();
     }
@@ -126,5 +138,16 @@ describe('picker', () => {
     expect(test.length).toBe(20);
     expect(new Set(test.map((q) => q.id)).size).toBe(20);
     expect(test.filter((q) => q.type === 'ar').length).toBe(4);
+  });
+});
+
+describe('marathi', () => {
+  it('mock tests never include notebook (write) questions', () => {
+    const s = defaultState();
+    const ids = UNITS.filter((u) => u.subject === 'marathi').flatMap((u) => u.topics.map((t) => t.id));
+    for (let i = 0; i < 20; i++) expect(buildTest(ids, 25, false, s).some((q) => q.type === 'write')).toBe(false);
+  });
+  it('has no English letters in Marathi model answers', () => {
+    for (const q of ALL_BANK) if (q.type === 'write') expect(q.model, q.id).not.toMatch(/[A-Za-z]/);
   });
 });

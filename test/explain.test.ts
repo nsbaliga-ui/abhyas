@@ -20,6 +20,7 @@ describe('"What is this question asking?"', () => {
       expect(e.given.length, q.id).toBeGreaterThan(5);
       expect(e.find.length, q.id).toBeGreaterThan(5);
       expect(answerShape(q).length).toBeGreaterThan(5);
+      if (q.type === 'write') continue; // compared with a model answer instead
       const ex = similarExample(q, []);
       expect(ex, q.id).not.toBeNull();
       expect(ex!.id, q.id).not.toBe(q.id);

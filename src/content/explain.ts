@@ -4,6 +4,8 @@
  * Written by hand, so it is always correct. No AI involved.
  */
 import type { Question } from '../types';
+import { isMarathi } from '../lib/check';
+import { marathiExplain, MR_GEN_EXPLAIN, MR_TOPIC_CONTEXT } from './marathi7/explain-mr';
 
 export interface Explain {
   given: string;
@@ -114,6 +116,9 @@ export const GEN_EXPLAIN: Record<string, Explain> = {
   'ep3-regular': { given: 'A shape and a claim that it **tessellates** (fits together with no gaps or overlaps).', find: 'Whether it is True or False.', start: 'Do copies of its angle fit exactly into 360°?' },
   'ep3-parallelogram': { given: 'One angle of a parallelogram.', find: 'The angle next to it.', start: 'Angles next to each other in a parallelogram add up to 180°.' },
   'ep3-ar': { given: 'An Assertion (A) and a Reason (R) about tessellating.', find: 'Which option (A, B, C or D) is correct.', start: 'Check A using angles at a point (360°). Then check R on its own.' },
+
+  // ---------- Marathi grammar ----------
+  ...MR_GEN_EXPLAIN,
 };
 
 /** What the topic is about, in one simple sentence (used when a question has no recipe of its own). */
@@ -136,6 +141,18 @@ function byType(q: Question): Explain {
         given: 'Two sentences: an **Assertion (A)** and a **Reason (R)**.',
         find: 'Which option (A, B, C or D) correctly describes them.',
         start: 'Step 1: Is A true? Step 2: Is R true (on its own)? Step 3: If both are true, read "A because R". Does R really explain A?',
+      };
+    case 'match':
+      return {
+        given: 'Two lists (गट अ and गट ब). Each item on the left has one partner on the right.',
+        find: 'The correct partner for every item on the left.',
+        start: 'Start with the pair you are surest about. Then fewer choices are left for the hard ones.',
+      };
+    case 'write':
+      return {
+        given: 'A question to answer in your own words.',
+        find: 'A short answer, written in your notebook.',
+        start: 'Find the part of the lesson that talks about this. Use words from the question to start your answer.',
       };
     case 'tf':
       return {
@@ -169,7 +186,11 @@ export function answerShape(q: Question): string {
     case 'ar':
       return 'Choose one of A, B, C or D.';
     case 'tf':
-      return 'Choose True or False.';
+      return isMarathi(q) ? 'Choose बरोबर (True) or चूक (False).' : 'Choose True or False.';
+    case 'match':
+      return 'Tap an item on the left, then its partner on the right. Do this for every pair, then tap Check.';
+    case 'write':
+      return 'Write the answer in Marathi in your notebook. Then tap "Show model answer", compare, and mark yourself honestly.';
     case 'mcq':
       return 'Choose one of the options.';
     case 'input': {
@@ -191,6 +212,10 @@ export function genIdOf(q: Question): string | null {
 export function explainFor(q: Question): Explain & { context?: string } {
   const gid = genIdOf(q);
   const own = gid ? GEN_EXPLAIN[gid] : undefined;
+  if (isMarathi(q)) {
+    const mr = own ?? marathiExplain(q);
+    return { ...(mr ?? byType(q)), context: MR_TOPIC_CONTEXT[q.topicId] };
+  }
   return { ...(own ?? byType(q)), context: own ? undefined : TOPIC_CONTEXT[q.topicId] };
 }
 

@@ -8,6 +8,17 @@ export const AR_OPTIONS: { key: ARChoice; text: string }[] = [
   { key: 'D', text: 'A is false, but R is true.' },
 ];
 
+/** Matching answers are stored as "2,0,-1,1": for each left item, the index of the right item paired with it (−1 = not yet). */
+export const parseMatch = (r: unknown, n: number): number[] => {
+  const v = typeof r === 'string' && r ? r.split(',').map(Number) : [];
+  return Array.from({ length: n }, (_, i) => (Number.isInteger(v[i]) ? v[i] : -1));
+};
+export const matchRightCount = (q: Extract<Question, { type: 'match' }>, r: Response) =>
+  parseMatch(r, q.pairs.length).filter((v, i) => v === i).length;
+
+/** Is this question from the Marathi book? */
+export const isMarathi = (q: { topicId: string }) => q.topicId.startsWith('mr');
+
 const clean = (s: string) => s.replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim();
 
 /** Reads "45", "-3", "₹ 1,250", "75%", "3/4", "1 1/2", "54 cm" → number (or null). */
@@ -82,12 +93,17 @@ export function isCorrect(q: Question, r: Response): boolean {
       return r === q.answer;
     case 'input':
       return typeof r === 'string' && checkTyped(q.answer, r);
+    case 'match':
+      return matchRightCount(q, r) === q.pairs.length;
+    case 'write':
+      return r === true; // she marks it herself after comparing with the model answer
   }
 }
 
 export function isAnswered(q: Question, r: Response): boolean {
   if (r === null || r === undefined) return false;
   if (q.type === 'input') return typeof r === 'string' && r.trim().length > 0;
+  if (q.type === 'match') return parseMatch(r, q.pairs.length).every((v) => v >= 0);
   return true;
 }
 
@@ -102,7 +118,11 @@ export function answerText(q: Question): string {
     case 'mcq':
       return q.options[q.answer];
     case 'tf':
-      return q.answer ? 'True' : 'False';
+      return isMarathi(q) ? (q.answer ? 'बरोबर (True)' : 'चूक (False)') : q.answer ? 'True' : 'False';
+    case 'match':
+      return q.pairs.map(([a, b]) => `${a} → ${b}`).join(';  ');
+    case 'write':
+      return q.model;
     case 'ar':
       return `(${q.answer}) ${AR_OPTIONS.find((o) => o.key === q.answer)!.text}`;
     case 'input': {
@@ -143,5 +163,11 @@ export function responseText(q: Question, r: Response): string {
       return `(${r})`;
     case 'input':
       return String(r);
+    case 'match': {
+      const m = parseMatch(r, q.pairs.length);
+      return q.pairs.map(([a], i) => `${a} → ${m[i] >= 0 ? q.pairs[m[i]][1] : '?'}`).join(';  ');
+    }
+    case 'write':
+      return r ? 'I got it right' : 'Not yet';
   }
 }

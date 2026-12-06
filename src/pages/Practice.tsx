@@ -3,7 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
 import { bankQuestion, getTopic, getUnit, lessonFor, unitLabel } from '../content';
-import { answerText, isAnswered, isCorrect, responseText } from '../lib/check';
+import { answerText, isAnswered, isCorrect, matchRightCount, responseText } from '../lib/check';
+import { Speak } from '../components/Speak';
+import { Rich } from '../components/Rich';
 import { nextQuestion, arTopicIds, type Scope } from '../lib/picker';
 import { getState, recordAttempt, update, useAppState, type Mode } from '../lib/store';
 import { sounds } from '../lib/sound';
@@ -32,7 +34,7 @@ function useSetup(kind: string, id: string, runKey: number): Setup | null {
     if (kind === 'topic') {
       const t = getTopic(id);
       if (!t) return null;
-      return { title: t.topic.title, crumb: `${unitLabel(t.unit)} · ${t.topic.code}`, back: `/unit/${t.unit.id}`, mode: 'practice', scope: { topicIds: [id] } };
+      return { title: t.topic.title, crumb: t.topic.code === unitLabel(t.unit) || t.topic.title.startsWith(t.topic.code) ? unitLabel(t.unit) : `${unitLabel(t.unit)} · ${t.topic.code}`, back: `/unit/${t.unit.id}`, mode: 'practice', scope: { topicIds: [id] } };
     }
     if (kind === 'unit') {
       const u = getUnit(id);
@@ -78,6 +80,7 @@ export function Practice() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [helped, setHelped] = useState(false); // opened "what is this asking?" before answering
   const [lessonOpen, setLessonOpen] = useState(false);
+  const [showModel, setShowModel] = useState(false); // notebook questions: model answer shown
   const started = useRef(Date.now());
 
   const sessionLength = s.settings.sessionLength;
@@ -104,6 +107,7 @@ export function Practice() {
       setHelpOpen(false);
       setHelped(false);
       setLessonOpen(false);
+      setShowModel(false);
       started.current = Date.now();
     },
     [setup],
@@ -164,6 +168,20 @@ export function Practice() {
       setResults((r) => [...r, { firstTry: false, solved: false, fixed: false }]);
     } else if (hints < q.hints.length) {
       setHints((h) => Math.max(h, w));
+    }
+  };
+
+  /** Notebook questions: she compares with the model answer and marks herself. */
+  const selfMark = (gotIt: boolean) => {
+    if (!q || status !== 'answering') return;
+    if (gotIt) {
+      sounds.correct();
+      setStatus('right');
+      finish(true);
+    } else {
+      setStatus('revealed');
+      setShowSol(true);
+      finish(false);
     }
   };
 
@@ -278,6 +296,7 @@ export function Practice() {
             {status === 'answering' && wrong > 0 && (
               <div className="feedback bad">
                 <div className="title"><XCircle size={20} /> Not quite.</div>
+                {q.type === 'match' && <div>{matchRightCount(q, response)} of {q.pairs.length} pairs are right. Change the others. </div>}
                 {hints > 0 ? 'Read the hint below and try again.' : 'Have another go!'} ({maxTries - wrong} {maxTries - wrong === 1 ? 'try' : 'tries'} left)
               </div>
             )}
@@ -297,13 +316,31 @@ export function Practice() {
             )}
 
             <Hints hints={q.hints} shown={hints} />
-            {showSol && <Solution steps={q.solution} answer={answerText(q)} />}
+            {q.type === 'write' && (showModel || status !== 'answering') && (
+              <div className="model">
+                <div className="row" style={{ gap: 6 }}><span className="label">Model answer</span><Speak text={q.model} /></div>
+                <Rich className="lang-mr" text={q.model} />
+                {q.modelEn && <Rich className="lang-en" text={q.modelEn} />}
+              </div>
+            )}
+            {showSol && (q.type !== 'write' || q.solution.length > 0) && <Solution steps={q.solution} answer={q.type === 'write' ? undefined : answerText(q)} />}
 
             <div className="actions">
               {status === 'answering' ? (
                 <>
-                  <button className="btn primary big" onClick={check} disabled={!isAnswered(q, response)}>Check</button>
-                  {hints < q.hints.length ? (
+                  {q.type === 'write' ? (
+                    !showModel ? (
+                      <button className="btn primary big" onClick={() => setShowModel(true)}>Show model answer</button>
+                    ) : (
+                      <>
+                        <button className="btn primary big" onClick={() => selfMark(true)}><CheckCircle2 size={18} /> My answer matches</button>
+                        <button className="btn big" onClick={() => selfMark(false)}><XCircle size={18} /> Not yet</button>
+                      </>
+                    )
+                  ) : (
+                    <button className="btn primary big" onClick={check} disabled={!isAnswered(q, response)}>Check</button>
+                  )}
+                  {q.type === 'write' && showModel ? null : hints < q.hints.length ? (
                     <button className="btn" onClick={() => setHints(hints + 1)}><Lightbulb size={18} /> Hint ({q.hints.length - hints} left)</button>
                   ) : (
                     <button className="btn" onClick={reveal}><Eye size={18} /> Show solution</button>
@@ -315,7 +352,7 @@ export function Practice() {
               ) : (
                 <>
                   <button className="btn primary big" onClick={next}>{num + 1 >= total ? 'Finish' : 'Next question'} <ArrowRight size={18} /></button>
-                  {status === 'right' && !showSol && <button className="btn" onClick={() => setShowSol(true)}>See worked solution</button>}
+                  {status === 'right' && !showSol && q.solution.length > 0 && <button className="btn" onClick={() => setShowSol(true)}>See worked solution</button>}
                   <span className="spacer" />
                   {hasLesson && <button className="btn ghost" onClick={() => setLessonOpen(true)}><BookOpen size={18} /> Read the lesson</button>}
                   <button className="btn ghost" onClick={openHelp}><HelpCircle size={18} /> What is this asking?</button>

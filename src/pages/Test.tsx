@@ -36,7 +36,8 @@ export function MockTest() {
 
   const start = () => {
     const topicIds = available.filter((u) => units.includes(u.id)).flatMap((u) => u.topics.map((t) => t.id)).filter((t) => topicHasPractice(t, s.customQuestions));
-    const qs = buildTest(topicIds, count, withAR, getState());
+    const hasMaths = available.some((u) => units.includes(u.id) && u.subject === 'maths');
+    const qs = buildTest(topicIds, count, withAR && hasMaths, getState());
     const title = available.filter((u) => units.includes(u.id)).map((u) => unitLabel(u)).join(', ');
     setRun({ title, qs, answers: qs.map(() => null), flagged: qs.map(() => false), startedAt: Date.now(), limitMs: minutes * 60_000 });
   };
@@ -69,10 +70,10 @@ export function MockTest() {
           <h3>Time limit</h3>
           <Seg value={minutes} onChange={setMinutes} options={[{ v: 0, label: 'None' }, { v: 15, label: '15 min' }, { v: 30, label: '30 min' }, { v: 45, label: '45 min' }, { v: 60, label: '1 hour' }]} />
         </div>
-        <div className="row">
+        {available.some((u) => units.includes(u.id) && u.subject === 'maths') && <div className="row">
           <Switch checked={withAR} onChange={setWithAR} label="Include Assertion & Reasoning" />
           <span>Include Assertion & Reasoning questions</span>
-        </div>
+        </div>}
         <button className="btn primary big" disabled={units.length === 0} onClick={start}>Start test</button>
       </div>
 

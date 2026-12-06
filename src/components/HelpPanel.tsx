@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { Question } from '../types';
 import { ALL_GENERATORS, bankFor, isARGenerator } from '../content';
 import { answerShape, explainFor, genIdOf, wordsIn } from '../content/explain';
-import { answerText } from '../lib/check';
+import { answerText, isMarathi } from '../lib/check';
 import { fromGenerator } from '../lib/picker';
 import { useAppState } from '../lib/store';
 import { copyText, helpPrompt } from '../lib/util';
@@ -115,7 +115,7 @@ export function HelpPanel({ q, answerSoFar, hintsSeen, hasLesson, onLesson, onCl
         {example && (
           <div className="card example lesson-block" style={{ marginTop: 4 }}>
             <strong>A similar example, solved</strong>
-            <div className="small muted" style={{ marginBottom: 6 }}>Different numbers, same idea. Watch how it's done, then try yours.</div>
+            <div className="small muted" style={{ marginBottom: 6 }}>{isMarathi(q) ? 'Different words, same idea. Watch how it’s done, then try yours.' : 'Different numbers, same idea. Watch how it’s done, then try yours.'}</div>
             {example.type === 'input' ? (
               <>
                 {example.figure && <div className="figure" dangerouslySetInnerHTML={{ __html: example.figure }} />}

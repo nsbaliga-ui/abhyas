@@ -1,12 +1,15 @@
 import { ChevronRight, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { BOOK_TITLE, UNITS, unitHasContent, unitLabel } from '../content';
+import { SUBJECTS, unitHasContent, unitLabel, unitsOf } from '../content';
+import type { SubjectId } from '../types';
 import { update, useAppState } from '../lib/store';
 import { Bar, TopBar } from '../components/ui';
 import { accuracyClass } from '../lib/util';
 
-export function Subject() {
+export function Subject({ subject }: { subject: SubjectId }) {
   const s = useAppState();
+  const subj = SUBJECTS.find((x) => x.id === subject)!;
+  const mr = subject === 'marathi';
   const toggle = (id: string) =>
     update((st) => {
       st.studyingNow = st.studyingNow.includes(id) ? st.studyingNow.filter((x) => x !== id) : [...st.studyingNow, id];
@@ -14,10 +17,11 @@ export function Subject() {
 
   return (
     <div>
-      <TopBar title="Mathematics" crumb={BOOK_TITLE} />
-      <p className="muted small" style={{ marginTop: -8 }}>Tap ☆ to mark the units you're studying in class now — they appear on the Home screen.</p>
+      <TopBar title={mr ? 'मराठी (Marathi)' : subj.name} crumb={subj.book} />
+      <p className="muted small" style={{ marginTop: -8 }}>Tap ☆ to mark the {mr ? 'lessons' : 'units'} you're studying in class now — they appear on the Home screen.</p>
+      {mr && <p className="muted small">🔊 Tap the speaker buttons to hear Marathi read aloud. Written answers go in your notebook — the app shows model answers to compare.</p>}
       <div className="card" style={{ padding: '4px 14px' }}>
-        {UNITS.filter((u) => u.kind !== 'skills').map((u) => {
+        {unitsOf(subject).filter((u) => u.kind !== 'skills').map((u) => {
           const ready = unitHasContent(u.id, s.customQuestions);
           const stats = u.topics.map((t) => s.topicStats[t.id]).filter(Boolean);
           const att = stats.reduce((a, b) => a + b!.attempts, 0);
@@ -26,11 +30,11 @@ export function Subject() {
           const star = s.studyingNow.includes(u.id);
           return (
             <div key={u.id} className="list-row">
-              <div className={`unit-num ${u.kind === 'project' ? 'project' : ready ? 'ready' : ''}`}>{u.kind === 'project' ? `P${u.number}` : u.number}</div>
+              <div className={`unit-num ${u.kind === 'project' || u.kind === 'grammar' ? 'project' : ready ? 'ready' : ''}`}>{u.kind === 'project' ? `P${u.number}` : u.kind === 'grammar' ? 'व्या' : u.number}</div>
               <Link to={`/unit/${u.id}`} style={{ flex: 1, minWidth: 0, color: 'var(--ink)' }}>
                 <div style={{ fontWeight: 700 }}>{u.title}</div>
                 <div className="muted small">
-                  {unitLabel(u)} · {u.strand !== 'Project' ? u.strand + ' · ' : ''}pages {u.pages}
+                  {unitLabel(u)}{u.strand && u.strand !== 'Project' ? ' · ' + u.strand : ''}{u.pages ? ` · pages ${u.pages}` : ''}
                   {!ready && ' · coming soon'}
                 </div>
                 {acc !== null && <div style={{ maxWidth: 220, marginTop: 6 }}><Bar value={acc} cls={accuracyClass(acc)} /></div>}

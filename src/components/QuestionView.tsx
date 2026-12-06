@@ -1,7 +1,9 @@
 import { Keyboard, Calculator } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Question, Response } from '../types';
-import { AR_OPTIONS } from '../lib/check';
+import { AR_OPTIONS, isMarathi, parseMatch } from '../lib/check';
+import { makeRng } from '../lib/rng';
+import { Speak } from './Speak';
 import { optionOrder } from '../lib/order';
 import { Rich } from './Rich';
 import { Keypad, isTouch } from './Keypad';
@@ -51,7 +53,10 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
           <div className="ar-stmt"><b>Reason (R): </b><Rich inline text={q.reason} /></div>
         </div>
       ) : (
-        <Rich className="prompt" text={q.prompt} />
+        <div className="prompt-row">
+          <Rich className="prompt" text={q.prompt} />
+          {isMarathi(q) && <Speak text={q.prompt} />}
+        </div>
       )}
 
       {q.type === 'mcq' && (
@@ -72,7 +77,7 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
         <div className="tfrow">
           {[true, false].map((v) => (
             <button key={String(v)} type="button" className={optClass(response === v, v === q.answer, false)} disabled={locked} onClick={() => onChange(v)}>
-              {v ? 'True' : 'False'}
+              {isMarathi(q) ? (v ? 'बरोबर (True)' : 'चूक (False)') : v ? 'True' : 'False'}
             </button>
           ))}
         </div>
@@ -90,6 +95,12 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
             );
           })}
         </div>
+      )}
+
+      {q.type === 'match' && <MatchAnswer q={q} value={response} onChange={onChange} locked={locked} reveal={!!revealCorrect} />}
+
+      {q.type === 'write' && (
+        <div className="write-note">✍️ Write your answer in your notebook. Then tap <strong>Show model answer</strong> to compare.</div>
       )}
 
       {q.type === 'input' && (
@@ -155,6 +166,96 @@ function TypedAnswer({ q, value, onChange, onSubmit, locked, mark }: {
         )}
       </div>
       {pad && !locked && <Keypad spec={q.answer} onKey={onKey} />}
+    </div>
+  );
+}
+
+const PAIR_COLOURS = ['#4f46e5', '#db2777', '#059669', '#d97706', '#0284c7', '#7c3aed', '#dc2626', '#65a30d'];
+
+/** जोड्या जुळवा: tap a left item, then its partner on the right. */
+function MatchAnswer({ q, value, onChange, locked, reveal }: {
+  q: Extract<Question, { type: 'match' }>;
+  value: Response;
+  onChange: (r: Response) => void;
+  locked?: boolean;
+  reveal: boolean;
+}) {
+  const n = q.pairs.length;
+  const order = useMemo(() => {
+    let h = 7;
+    for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) | 0;
+    let o = makeRng(h).shuffle(q.pairs.map((_, i) => i));
+    if (n > 1 && o.every((v, i) => v === i)) o = [...o.slice(1), o[0]]; // never already in order
+    return o;
+  }, [q.id, n]);
+  const m = parseMatch(value, n);
+  const shown = reveal ? q.pairs.map((_, i) => i) : m;
+  const [sel, setSel] = useState<number | null>(null);
+  useEffect(() => setSel(null), [q.id]);
+
+  const set = (next: number[]) => onChange(next.join(','));
+  const tapLeft = (i: number) => {
+    if (locked) return;
+    if (m[i] >= 0) {
+      const next = [...m];
+      next[i] = -1;
+      set(next);
+      setSel(i);
+      return;
+    }
+    setSel(sel === i ? null : i);
+  };
+  const tapRight = (ri: number) => {
+    if (locked) return;
+    const owner = m.indexOf(ri);
+    if (sel === null) {
+      if (owner >= 0) {
+        const next = [...m];
+        next[owner] = -1;
+        set(next);
+      }
+      return;
+    }
+    const next = m.map((v) => (v === ri ? -1 : v));
+    next[sel] = ri;
+    set(next);
+    const free = next.findIndex((v) => v < 0);
+    setSel(free >= 0 ? free : null);
+  };
+  const colourOf = (leftIdx: number) => PAIR_COLOURS[leftIdx % PAIR_COLOURS.length];
+
+  return (
+    <div className="match">
+      <div className="match-col">
+        <div className="match-title">{q.leftTitle ?? "'अ' गट"}</div>
+        {q.pairs.map(([a], i) => {
+          const paired = shown[i] >= 0;
+          const wrong = locked && !reveal && paired && shown[i] !== i;
+          return (
+            <button key={i} type="button" disabled={locked} onClick={() => tapLeft(i)}
+              className={`match-item ${sel === i ? 'sel' : ''} ${paired ? 'paired' : ''} ${wrong ? 'wrong' : ''}`}
+              style={paired ? { borderColor: colourOf(i), boxShadow: `inset 6px 0 0 ${colourOf(i)}` } : undefined}>
+              <span className="match-num" style={paired ? { background: colourOf(i) } : undefined}>{i + 1}</span>
+              <Rich inline text={a} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="match-col">
+        <div className="match-title">{q.rightTitle ?? "'ब' गट"}</div>
+        {order.map((ri) => {
+          const owner = shown.indexOf(ri);
+          return (
+            <button key={ri} type="button" disabled={locked} onClick={() => tapRight(ri)}
+              className={`match-item ${owner >= 0 ? 'paired' : ''} ${sel !== null && owner < 0 ? 'target' : ''}`}
+              style={owner >= 0 ? { borderColor: colourOf(owner), boxShadow: `inset -6px 0 0 ${colourOf(owner)}` } : undefined}>
+              <Rich inline text={q.pairs[ri][1]} />
+              {owner >= 0 && <span className="match-num" style={{ background: colourOf(owner) }}>{owner + 1}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {!locked && <div className="match-help small muted">{sel !== null ? `Now tap the partner for ${sel + 1} on the right.` : 'Tap an item on the left, then its partner on the right. Tap a pair again to undo it.'}</div>}
     </div>
   );
 }

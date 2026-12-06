@@ -7,6 +7,7 @@ import { update, useAppState } from '../lib/store';
 import { Rich } from '../components/Rich';
 import { Tiler } from '../components/Tiler';
 import { TopBar } from '../components/ui';
+import { Speak } from '../components/Speak';
 
 function Example({ b }: { b: Extract<LessonBlock, { type: 'example' }> }) {
   const [shown, setShown] = useState(0);
@@ -30,6 +31,29 @@ function Example({ b }: { b: Extract<LessonBlock, { type: 'example' }> }) {
           <button className="btn small ghost" onClick={() => setShown(0)}>Hide steps</button>
         )}
       </div>
+    </div>
+  );
+}
+
+export function QA({ b }: { b: Extract<LessonBlock, { type: 'qa' }> }) {
+  const [open, setOpen] = useState<Record<number, boolean>>({});
+  return (
+    <div className="card lesson-block">
+      {b.title && <h3 style={{ marginTop: 0 }}>{b.title}</h3>}
+      <p className="small muted" style={{ marginTop: 0 }}>Try to answer in your notebook first, then tap to see a model answer.</p>
+      {b.items.map((it, i) => (
+        <div key={i} className="qa-item">
+          <div className="prompt-row"><Rich className="lang-mr" text={`**${i + 1}.** ${it.q}`} /><Speak text={it.q} /></div>
+          {open[i] ? (
+            <div className="qa-a">
+              <div className="prompt-row"><Rich className="lang-mr" text={it.a} /><Speak text={it.a} /></div>
+              {it.en && <Rich className="lang-en" text={it.en} />}
+            </div>
+          ) : (
+            <button className="btn small" onClick={() => setOpen({ ...open, [i]: true })}>Show model answer</button>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -63,6 +87,38 @@ export function Block({ b }: { b: LessonBlock }) {
       );
     case 'tiler':
       return <div className="lesson-block"><Tiler /></div>;
+    case 'vocab':
+      return (
+        <div className="card lesson-block">
+          <h3 style={{ marginTop: 0 }}>{b.title ?? 'शब्दार्थ — Word meanings'}</h3>
+          <div className="vocab">
+            {b.words.map((w) => (
+              <div key={w.mr} className="vocab-item">
+                <div style={{ flex: 1 }}>
+                  <div className="w">{w.mr}</div>
+                  {w.mrm && <div className="lang-mr" style={{ fontSize: '0.95rem' }}>{w.mrm}</div>}
+                  <div className="m">{w.en}</div>
+                </div>
+                <Speak text={w.mr} />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case 'bi':
+      return (
+        <div className="card lesson-block">
+          {b.title && <h3 style={{ marginTop: 0 }}>{b.title}</h3>}
+          <div className="bi">
+            <div>
+              <div className="prompt-row"><Rich className="lang-mr" text={b.mr} /><Speak text={b.mr} /></div>
+            </div>
+            <Rich className="lang-en" text={b.en} />
+          </div>
+        </div>
+      );
+    case 'qa':
+      return <QA b={b} />;
   }
 }
 
@@ -76,7 +132,7 @@ export function Lesson() {
 
   return (
     <div style={{ maxWidth: 760 }}>
-      <TopBar back={`/unit/${t.unit.id}`} title={`${t.topic.code !== 'P3' ? t.topic.code + ' ' : ''}${t.topic.title}`} crumb={`${unitLabel(t.unit)} · ${t.unit.title}`} />
+      <TopBar back={`/unit/${t.unit.id}`} title={`${t.topic.code !== 'P3' && !t.topic.title.startsWith(t.topic.code) ? t.topic.code + ' ' : ''}${t.topic.title}`} crumb={`${unitLabel(t.unit)} · ${t.unit.title}`} />
       {blocks.map((b, i) => <Block key={i} b={b} />)}
       <div className="card lesson-block center">
         <p style={{ fontWeight: 700 }}>Finished reading?</p>
