@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { defaultState, exportBackup, importBackup, replaceState, today, update, useAppState, type Settings } from '../lib/store';
 import { downloadFile } from '../lib/util';
 import { openBirthday } from '../lib/birthday';
+import { ReportsSection } from '../components/ReportsSection';
 import { Seg, Switch, TopBar, useToast } from '../components/ui';
 
 export function SettingsPage() {
@@ -64,6 +65,8 @@ export function SettingsPage() {
           <button className="btn" onClick={openBirthday} disabled={!s.settings.birthdayDate}>Preview the surprise</button>
         </div>
       </div>
+
+      <ReportsSection />
 
       <div className="card section stack">
         <div>

@@ -38,7 +38,9 @@ export function toPlain(s: string): string {
 /** Where a question sits in the book, e.g. "Unit 9: Sequences — 9.1 Generating sequences". */
 export function topicLabel(topicId: string): string {
   const t = getTopic(topicId);
-  return t ? `${unitLabel(t.unit)}: ${t.unit.title} — ${t.topic.code} ${t.topic.title}` : '';
+  if (!t) return '';
+  const same = t.topic.code === unitLabel(t.unit) && t.topic.title === t.unit.title;
+  return same ? `${unitLabel(t.unit)}: ${t.unit.title}` : `${unitLabel(t.unit)}: ${t.unit.title} — ${t.topic.code} ${t.topic.title}`;
 }
 
 /** The question as plain text, with option letters matching what she sees on screen. */

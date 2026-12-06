@@ -55,6 +55,19 @@ export interface Settings {
 
 export type Mode = 'practice' | 'mistakes' | 'test';
 
+/** Something she thinks is wrong in a question or lesson — kept on this device for a parent to check. */
+export interface Report {
+  id: string;
+  qid: string; // question id, or "lesson:<topicId>"
+  topicId: string;
+  text: string; // the question as plain text (so it still makes sense if the question changes)
+  answer: string; // the answer the app gave
+  reason: string;
+  note: string;
+  where: 'practice' | 'test' | 'lesson';
+  at: number;
+}
+
 export interface AppState {
   version: 1;
   settings: Settings;
@@ -70,6 +83,7 @@ export interface AppState {
   lessonsRead: Record<string, number>;
   lastPractice?: { path: string; title: string };
   birthdaySeen?: number; // year the birthday celebration was last shown automatically
+  reports: Report[];
 }
 
 const KEY = 'abhyas:v1';
@@ -88,6 +102,7 @@ export const defaultState = (): AppState => ({
   drills: {},
   daily: {},
   lessonsRead: {},
+  reports: [],
 });
 
 function migrate(raw: any): AppState {

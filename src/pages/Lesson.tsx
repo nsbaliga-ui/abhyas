@@ -8,6 +8,7 @@ import { Rich } from '../components/Rich';
 import { Tiler } from '../components/Tiler';
 import { TopBar } from '../components/ui';
 import { Speak } from '../components/Speak';
+import { ReportButton, lessonTarget } from '../components/Report';
 
 function Example({ b }: { b: Extract<LessonBlock, { type: 'example' }> }) {
   const [shown, setShown] = useState(0);
@@ -148,6 +149,8 @@ export function Lesson() {
             </Link>
           )}
         </div>
+        <p className="small muted" style={{ marginTop: 14, marginBottom: 4 }}>Something wrong or confusing in this lesson?</p>
+        <ReportButton target={lessonTarget(t.topic.id, `${unitLabel(t.unit)} · ${t.topic.title}`)} label="Report a mistake" className="btn small" />
       </div>
     </div>
   );
