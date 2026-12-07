@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap } from 'lucide-react';
+import { ArrowRight, BookOpen, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap, Flag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SUBJECTS, getUnit, unitHasContent, unitLabel } from '../content';
 import { today, useAppState } from '../lib/store';
@@ -98,6 +98,11 @@ export function Home() {
               <div className="d">Key facts for quick revision</div>
             </Link>
           )}
+          <Link to="/report" className="tile">
+            <div className="icon" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}><Flag size={22} /></div>
+            <div className="t">Report a problem</div>
+            <div className="d">Something counted wrong? Tell us</div>
+          </Link>
         </div>
       </section>
 

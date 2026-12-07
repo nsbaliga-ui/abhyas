@@ -1,4 +1,4 @@
-import { PartyPopper, Target, Trash2 } from 'lucide-react';
+import { Flag, PartyPopper, Target, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { bankQuestion, getTopic, unitLabel } from '../content';
 import { update, useAppState } from '../lib/store';
@@ -18,6 +18,7 @@ export function Mistakes() {
         <div className="card stat" style={{ flex: 1 }}><div className="v">{entries.length}</div><div className="l">to fix</div></div>
         <div className="card stat" style={{ flex: 1 }}><div className="v" style={{ color: 'var(--good)' }}>{s.mastered}</div><div className="l">fixed so far</div></div>
       </div>
+      <p className="small muted" style={{ marginTop: -6 }}>A question comes here if you needed more than one try. Numbers look wrong? <Link to="/report"><Flag size={14} style={{ verticalAlign: -2 }} /> Report a problem</Link></p>
       {entries.length === 0 ? (
         <div className="card empty"><PartyPopper size={40} /><p>Nothing here right now. When you get a question wrong, it comes here so you can try it again later.</p></div>
       ) : (

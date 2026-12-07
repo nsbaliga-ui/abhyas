@@ -1,0 +1,106 @@
+import { CheckCircle2, Flag, Send } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getTopic } from '../content';
+import { getState, update, type AppState } from '../lib/store';
+import { TopBar, useToast } from '../components/ui';
+import { shareText } from '../components/Report';
+
+const PROBLEMS = [
+  'My mistakes are counted wrong',
+  'My score or "right first time" is wrong',
+  'A mistake did not go away after I fixed it',
+  'A question or answer is wrong',
+  'The app is stuck or not working',
+  'Something else',
+];
+
+/** A snapshot of what the app counted, so the problem can be traced later. */
+export function diagnostics(s: AppState): string {
+  const fmt = (t: number) => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const lines = [
+    `App updated: ${fmt(new Date(__BUILD_TIME__).getTime())} · Screen: ${window.innerWidth}×${window.innerHeight}`,
+    `Mistake notebook: ${Object.keys(s.mistakes).length} to fix · ${s.mastered} fixed so far`,
+  ];
+  const ls = s.lastSession;
+  if (ls) {
+    lines.push(
+      `Last session (${fmt(ls.at)}, ${ls.mode}, "${ls.title}"): ${ls.total} questions · ${ls.firstTry} right first time · ${ls.solved} solved · ${ls.addedOrKept} needed more than one try`,
+      `  still in notebook now: ${ls.qids.filter((id) => s.mistakes[id]).length} of them`,
+    );
+  }
+  lines.push('Last 15 answers (newest first):');
+  for (const a of s.attempts.slice(-15).reverse()) {
+    const t = getTopic(a.topicId);
+    lines.push(`  ${fmt(a.t)} · ${a.mode} · ${a.ok ? 'right first time' : 'not first time'}${a.hints ? ` · ${a.hints} hint(s)` : ''} · ${s.mistakes[a.qid] ? 'IN notebook' : 'not in notebook'} · ${t ? t.topic.code : a.topicId} · ${a.qid}`);
+  }
+  return lines.join('\n');
+}
+
+export function ReportProblem() {
+  const toast = useToast();
+  const [problem, setProblem] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [saved, setSaved] = useState<string | null>(null);
+
+  const save = () => {
+    const s = getState();
+    const diag = diagnostics(s);
+    const text = `${problem}${note.trim() ? `\nWhat happened: ${note.trim()}` : ''}`;
+    update((st) => {
+      st.reports.push({ id: `${Date.now()}`, qid: 'app', topicId: '', text, answer: '', reason: problem!, note: note.trim(), where: 'app', at: Date.now(), diag });
+    });
+    setSaved(`Abhyas problem report\n${new Date().toLocaleString('en-IN')}\nProblem: ${text}\n\n${diag}`);
+    setProblem(null);
+    setNote('');
+  };
+
+  const send = async () => {
+    if (!saved) return;
+    const r = await shareText('Abhyas problem report', saved);
+    if (r === 'copied') toast('Copied! Paste it in a message to your parent.');
+    else if (r === 'failed') toast('Could not share — your parent can see it in Settings.');
+  };
+
+  if (saved) {
+    return (
+      <div style={{ maxWidth: 640 }}>
+        <TopBar title="Report a problem" back="/" />
+        <div className="card center" style={{ padding: 28 }}>
+          <CheckCircle2 size={44} color="var(--good)" />
+          <h2>Thank you! Saved.</h2>
+          <p className="muted">Your parent will see it in Settings. The app also saved what it counted, so the problem can be found and fixed.</p>
+          <div className="actions" style={{ justifyContent: 'center' }}>
+            <button className="btn primary big" onClick={send}><Send size={18} /> Send it to Papa now</button>
+            <Link to="/" className="btn big">Done</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ maxWidth: 640 }}>
+      <TopBar title="Report a problem" crumb="Tell us what is wrong — it gets fixed" back="/" />
+      <div className="card stack">
+        <h3 style={{ margin: 0 }}><Flag size={18} style={{ verticalAlign: -3 }} /> What is wrong?</h3>
+        <div className="stack" style={{ gap: 8 }}>
+          {PROBLEMS.map((p) => (
+            <button key={p} type="button" className={`opt ${problem === p ? 'selected' : ''}`} onClick={() => setProblem(p)}>
+              <span style={{ flex: 1, textAlign: 'left' }}>{p}</span>
+            </button>
+          ))}
+        </div>
+        <label className="field">
+          <span>What happened? (optional, but it helps a lot)</span>
+          <textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)}
+            placeholder="e.g. I got 8 right but it said 5. Or: the Marathi question about … was marked wrong." />
+        </label>
+        <p className="small muted" style={{ margin: 0 }}>When you save, the app also notes your last 15 answers and your mistake notebook count, so it can be checked.</p>
+        <div className="actions" style={{ marginTop: 0 }}>
+          <button className="btn primary big" disabled={!problem} onClick={save}>Save report</button>
+        </div>
+      </div>
+    </div>
+  );
+}

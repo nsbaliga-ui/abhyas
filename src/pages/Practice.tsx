@@ -1,4 +1,4 @@
-import { CheckCircle2, Copy, Lightbulb, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Copy, Lightbulb, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle, Flag } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
@@ -67,7 +67,7 @@ export function Practice() {
   const seen = useRef(new Set<string>());
   const [q, setQ] = useState<Question | null>(null);
   const [num, setNum] = useState(0);
-  const [results, setResults] = useState<{ firstTry: boolean; solved: boolean; fixed: boolean }[]>([]);
+  const [results, setResults] = useState<{ firstTry: boolean; solved: boolean; fixed: boolean; qid: string }[]>([]);
   const [response, setResponse] = useState<Response>(null);
   const [wrong, setWrong] = useState(0);
   const [hints, setHints] = useState(0);
@@ -142,7 +142,7 @@ export function Practice() {
     if (!q) return;
     const firstTry = solved && wrong === 0 && hints === 0 && !helped;
     recordAttempt({ q, firstTry, solved, wrongOnce: wrong > 0 || !solved, hints, ms: Date.now() - started.current, mode: setup.mode });
-    setResults((r) => [...r, { firstTry, solved, fixed: solved && wrong === 0 }]);
+    setResults((r) => [...r, { firstTry, solved, fixed: solved && wrong === 0, qid: q.id }]);
   };
 
   const check = () => {
@@ -166,7 +166,7 @@ export function Practice() {
       setShowSol(true);
       // record with the updated wrong count
       recordAttempt({ q, firstTry: false, solved: false, wrongOnce: true, hints, ms: Date.now() - started.current, mode: setup.mode });
-      setResults((r) => [...r, { firstTry: false, solved: false, fixed: false }]);
+      setResults((r) => [...r, { firstTry: false, solved: false, fixed: false, qid: q.id }]);
     } else if (hints < q.hints.length) {
       setHints((h) => Math.max(h, w));
     }
@@ -198,6 +198,13 @@ export function Practice() {
     if (n >= total) {
       sounds.done();
       setDone(true);
+      update((st) => {
+        st.lastSession = {
+          at: Date.now(), title: setup.title, mode: setup.mode, total: results.length,
+          firstTry: results.filter((r) => r.firstTry).length, solved: results.filter((r) => r.solved).length,
+          addedOrKept: results.filter((r) => !r.fixed).length, qids: results.map((r) => r.qid),
+        };
+      });
       return;
     }
     setNum(n);
@@ -219,6 +226,10 @@ export function Practice() {
     const ft = results.filter((r) => r.firstTry).length;
     const solved = results.filter((r) => r.solved).length;
     const fixed = results.filter((r) => r.fixed).length;
+    const hinted = results.filter((r) => r.fixed && !r.firstTry).length;
+    const retried = results.filter((r) => r.solved && !r.fixed).length;
+    const notebook = results.length - fixed;
+
     return (
       <div style={{ maxWidth: 640 }}>
         <TopBar back={setup.back} title={setup.title} crumb={setup.crumb} />
@@ -233,8 +244,10 @@ export function Practice() {
           ) : (
             <>
               <p style={{ fontSize: '1.2rem' }}><strong>{ft}</strong> of {results.length} right first time</p>
-              <p className="muted">{solved - ft > 0 && `${solved - ft} more solved with hints or a second try. `}
-                {results.length - solved > 0 && `${results.length - solved} added to your mistake notebook to try again later.`}</p>
+              <p className="muted">{hinted > 0 && `${hinted} more right on the first go with a hint. `}
+                {retried > 0 && `${retried} right after another try. `}
+                {results.length - solved > 0 && `${results.length - solved} not solved. `}</p>
+              {notebook > 0 && <p className="muted"><strong>{notebook}</strong> {notebook === 1 ? 'question' : 'questions'} went into your mistake notebook (every question that needed more than one try).</p>}
             </>
           )}
           <div className="actions" style={{ justifyContent: 'center' }}>
@@ -242,6 +255,9 @@ export function Practice() {
               <button className="btn primary big" onClick={() => setRunKey((k) => k + 1)}>{setup.mode === 'mistakes' ? 'Keep fixing' : `${sessionLength} more questions`}</button>
             )}
             <button className="btn big" onClick={() => nav(setup.back)}>Done</button>
+          </div>
+          <div style={{ marginTop: 14 }}>
+            <Link to="/report" className="btn small ghost"><Flag size={16} /> Something counted wrong? Report it</Link>
           </div>
         </div>
       </div>

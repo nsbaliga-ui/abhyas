@@ -64,7 +64,9 @@ export interface Report {
   answer: string; // the answer the app gave
   reason: string;
   note: string;
-  where: 'practice' | 'test' | 'lesson';
+  where: 'practice' | 'test' | 'lesson' | 'app';
+  /** For app problems: a snapshot of recent answers and counts, so the problem can be traced. */
+  diag?: string;
   at: number;
 }
 
@@ -84,6 +86,8 @@ export interface AppState {
   lastPractice?: { path: string; title: string };
   birthdaySeen?: number; // year the birthday celebration was last shown automatically
   reports: Report[];
+  /** The last finished practice session, as shown on the end screen. */
+  lastSession?: { at: number; title: string; mode: Mode; total: number; firstTry: number; solved: number; addedOrKept: number; qids: string[] };
 }
 
 const KEY = 'abhyas:v1';

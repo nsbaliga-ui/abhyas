@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Question } from '../types';
 import { answerText, isMarathi } from '../lib/check';
 import { update, useAppState, type Report } from '../lib/store';
-import { questionPlain, topicLabel } from '../lib/util';
+import { copyText, questionPlain, topicLabel } from '../lib/util';
 import { Modal, useToast } from './ui';
 
 const REASONS: { key: string; en: string; mr: string }[] = [
@@ -114,4 +114,17 @@ export function reportsText(reports: Report[]): string {
       ].filter(Boolean).join('\n'),
     )
     .join('\n\n');
+}
+
+/** Send text with the phone's share sheet (WhatsApp, email…); falls back to copying it. */
+export async function shareText(title: string, text: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text });
+      return 'shared';
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return 'cancelled';
+    }
+  }
+  return (await copyText(text)) ? 'copied' : 'failed';
 }

@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
+import { BarChart3, BookOpen, Flag, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { addStudyTime, update, useAppState } from './lib/store';
@@ -17,6 +17,7 @@ import { Drills, DrillRun } from './pages/Drills';
 import { Progress } from './pages/Progress';
 import { MyQuestions, QuestionEditor } from './pages/MyQuestions';
 import { SettingsPage } from './pages/Settings';
+import { ReportProblem } from './pages/ReportProblem';
 
 const NAV = [
   { to: '/', label: 'Home', icon: House, bottom: true },
@@ -27,6 +28,7 @@ const NAV = [
   { to: '/drills', label: 'Speed drills', icon: Zap, bottom: false },
   { to: '/progress', label: 'My progress', icon: BarChart3, bottom: true },
   { to: '/my-questions', label: 'My questions', icon: PenLine, bottom: false },
+  { to: '/report', label: 'Report a problem', icon: Flag, bottom: false },
   { to: '/settings', label: 'Settings', icon: SettingsIcon, bottom: true },
 ];
 
@@ -136,6 +138,7 @@ export function App() {
             <Route path="/my-questions" element={<MyQuestions />} />
             <Route path="/my-questions/:qid" element={<QuestionEditor />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/report" element={<ReportProblem />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </div>
