@@ -14,12 +14,13 @@ import { generators as u11engine } from './maths8/unit11-engine';
 import * as skills from './maths8/skills';
 import { generators as u9engine } from './maths8/unit9-engine';
 import { generators as u10engine } from './maths8/unit10-engine';
+import { generators as easy910 } from './maths8/easy-9-10';
 import { generators as p3engine } from './maths8/project3-engine';
 
 // ---- To add a new unit: create maths8/unitN.ts (lessons, questions, generators, cards) and register it here. ----
 const CONTENT: Record<string, UnitContent> = {
-  'm8-u9': { lessons: u9.lessons, questions: u9.questions, generators: [...u9gen, ...u9engine], cards: u9.cards },
-  'm8-u10': { lessons: u10.lessons, questions: u10.questions, generators: [...u10.generators, ...u10engine], cards: u10.cards },
+  'm8-u9': { lessons: u9.lessons, questions: u9.questions, generators: [...u9gen, ...u9engine, ...easy910.filter((g) => g.topicId.startsWith('m8-u9-'))], cards: u9.cards },
+  'm8-u10': { lessons: u10.lessons, questions: u10.questions, generators: [...u10.generators, ...u10engine, ...easy910.filter((g) => g.topicId.startsWith('m8-u10-'))], cards: u10.cards },
   'm8-u11': { lessons: u11.lessons, questions: u11.questions, generators: u11engine, cards: u11.cards },
   'm8-p3': { lessons: p3.lessons, questions: p3.questions, generators: p3engine, cards: p3.cards },
   skills: { lessons: skills.lessons, questions: skills.questions, generators: [], cards: skills.cards },

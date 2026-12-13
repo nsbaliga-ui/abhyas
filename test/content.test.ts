@@ -125,7 +125,7 @@ describe('drills', () => {
 
 describe('picker', () => {
   it('varies the kind of question within one topic', () => {
-    for (const topic of ['m8-u11-1', 'm8-u11-2', 'm8-u11-3', 'm8-u11-4', 'm8-u10-2']) {
+    for (const topic of ['m8-u9-1', 'm8-u9-2', 'm8-u9-3', 'm8-u9-4', 'm8-u10-1', 'm8-u10-2', 'm8-u11-1', 'm8-u11-2', 'm8-u11-3', 'm8-u11-4']) {
       const s = defaultState();
       const seen = new Set<string>();
       const recipes: string[] = [];

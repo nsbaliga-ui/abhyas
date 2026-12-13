@@ -117,6 +117,28 @@ export const GEN_EXPLAIN: Record<string, Explain> = {
   'ep3-parallelogram': { given: 'One angle of a parallelogram.', find: 'The angle next to it.', start: 'Angles next to each other in a parallelogram add up to 180°.' },
   'ep3-ar': { given: 'An Assertion (A) and a Reason (R) about tessellating.', find: 'Which option (A, B, C or D) is correct.', start: 'Check A using angles at a point (360°). Then check R on its own.' },
 
+  // ---------- Units 9 & 10: extra easy recipes ----------
+  'x91-down': { given: 'A sequence that goes down.', find: 'The next term.', start: 'Find how much it goes down by each time, then take that away again.' },
+  'x92-ttmcq': { given: 'The first few terms of a sequence.', find: 'The term-to-term rule.', start: 'How do you get from one term to the next?' },
+  'x92-gap': { given: 'A sequence with one term missing.', find: 'The missing term.', start: 'Find the rule from two terms next to each other.' },
+  'x92-times': { given: 'A position-to-term rule like term = 4 × position.', find: 'The term at a position.', start: 'Put the position number into the rule.' },
+  'x92-tf': { given: 'A sequence and a claimed term-to-term rule.', find: 'Whether it is True or False.', start: 'Subtract the 1st term from the 2nd term.' },
+  'x93-multiples': { given: 'A times-table sequence like 6, 12, 18, …', find: 'The nth term.', start: 'Each term is the number × its position, so the nth term is that number × n.' },
+  'x93-diff': { given: 'An nth term rule and a position.', find: 'That term.', start: 'Put the position in place of n.' },
+  'x93-tf': { given: 'An nth term and the first three terms someone wrote.', find: 'Whether they are right (True or False).', start: 'Put n = 1, 2 and 3 into the rule yourself.' },
+  'x94-onestep': { given: 'A one-step function and its output.', find: 'The input.', start: 'Work backwards with the opposite operation.' },
+  'x94-tablemcq': { given: 'A table of inputs and outputs.', find: 'The function that makes the table.', start: 'Test each option with every x in the table.' },
+  'x94-tf': { given: 'A function and a claim about one output.', find: 'Whether it is True or False.', start: 'Work out the output yourself: multiply first, then add.' },
+  'x94-machine': { given: 'A function machine with two steps and an input.', find: 'The output.', start: 'Do the steps in order.' },
+  'x101-ten': { given: 'A simple percentage of a number.', find: 'The answer, worked out in your head.', start: '10% = divide by 10. Build other percentages from 10%.' },
+  'x101-marks': { given: 'A quiz score out of 10, 20, 25 or 50.', find: 'The score as a percentage.', start: 'Make the "out of" into 100, and do the same to the score.' },
+  'x101-frac': { given: 'A percentage.', find: 'The fraction that is the same.', start: 'Write it over 100, then simplify.' },
+  'x101-up10': { given: 'A price and an easy percentage change.', find: 'The new price.', start: 'Find the percentage of the price, then add it on (up) or take it away (down).' },
+  'x102-decimal': { given: 'A percentage.', find: 'The same amount as a decimal.', start: 'Divide by 100.' },
+  'x102-updown': { given: 'A multiplier and a claim about it.', find: 'Whether it is True or False.', start: 'More than 1 makes it bigger. Less than 1 makes it smaller.' },
+  'x102-mult': { given: 'A percentage increase or decrease.', find: 'The multiplier.', start: 'Increase: 100% + p%. Decrease: 100% − p%. Then write it as a decimal.' },
+  'x102-use': { given: 'A number and a multiplier.', find: 'The answer.', start: 'Split the multiplier, e.g. 1.2 = 1 + 0.2.' },
+
   // ---------- Unit 11: Graphs ----------
   'g111-eval': { given: 'A function like y = 3x + 2 and a value of x.', find: 'The value of y.', start: 'Put the x number in place of x, then work it out: multiply first, then add or subtract.' },
   'g111-xfromy': { given: 'A function and a value of **y**.', find: 'The value of x that gives that y.', start: 'Work backwards: undo the + or − first, then undo the ×.' },
