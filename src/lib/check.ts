@@ -77,8 +77,11 @@ export function checkTyped(spec: AnswerSpec, input: string): boolean {
       const rhs = input.includes('=') ? input.slice(input.lastIndexOf('=') + 1) : input;
       return sameExpression(rhs, spec.value, spec.variable);
     }
-    case 'text':
-      return spec.accept.some((a) => normText(a) === normText(input));
+    case 'text': {
+      // "the retina" and "retina" both count
+      const core = (s: string) => normText(s).replace(/^(the|a|an) /, '');
+      return spec.accept.some((a) => core(a) === core(input));
+    }
   }
 }
 

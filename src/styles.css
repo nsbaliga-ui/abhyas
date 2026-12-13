@@ -94,7 +94,10 @@ ul { margin: 0.4rem 0; padding-left: 1.3rem; }
   .bottomnav a {
     flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
     font-size: 0.7rem; font-weight: 600; color: var(--ink-2); padding: 4px 0; border-radius: 10px;
+    min-width: 0;
   }
+  .bottomnav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 420px) { .bottomnav a { font-size: 0.64rem; } }
   .bottomnav a.active { color: var(--primary); }
 }
 

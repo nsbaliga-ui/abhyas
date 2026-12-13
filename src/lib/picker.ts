@@ -108,7 +108,7 @@ export function nextQuestion(scope: Scope, s: AppState, seenThisSession: Set<str
 }
 
 /** Build a mock test: spread over topics, easy → hard, A&R questions at the end. */
-export function buildTest(topicIds: string[], count: number, includeAR: boolean, s: AppState): Question[] {
+export function buildTest(topicIds: string[], count: number, includeAR: boolean, s: AppState, written = 0): Question[] {
   const rng = makeRng();
   const used = new Set<string>();
   const out: Question[] = [];
@@ -138,6 +138,23 @@ export function buildTest(topicIds: string[], count: number, includeAR: boolean,
       used.add(q.id);
       out.push(q);
     }
+  }
+  // Written answers (science): short ones first, the longest last. She marks these herself at the end.
+  if (written > 0) {
+    const pool = rng.shuffle(topicIds.flatMap((t) => bankFor(t, s.customQuestions).filter((q) => q.type === 'write')));
+    const marks = (q: Question) => (q.type === 'write' ? q.marks ?? 2 : 0);
+    const long = pool.filter((q) => marks(q) >= 4);
+    const short = pool.filter((q) => marks(q) < 4);
+    const picked: Question[] = [];
+    const topicsUsed = new Set<string>();
+    for (const q of short) {
+      if (picked.length >= Math.max(1, written - 1)) break;
+      if (topicsUsed.has(q.topicId) && short.some((x) => !topicsUsed.has(x.topicId) && !picked.includes(x))) continue;
+      picked.push(q);
+      topicsUsed.add(q.topicId);
+    }
+    if (long.length) picked.push(long[0]);
+    out.push(...picked.slice(0, written));
   }
   return out;
 }

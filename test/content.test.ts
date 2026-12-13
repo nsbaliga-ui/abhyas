@@ -163,6 +163,6 @@ describe('marathi', () => {
     for (let i = 0; i < 20; i++) expect(buildTest(ids, 25, false, s).some((q) => q.type === 'write')).toBe(false);
   });
   it('has no English letters in Marathi model answers', () => {
-    for (const q of ALL_BANK) if (q.type === 'write') expect(q.model, q.id).not.toMatch(/[A-Za-z]/);
+    for (const q of ALL_BANK) if (q.type === 'write' && q.topicId.startsWith('mr')) expect(q.model, q.id).not.toMatch(/[A-Za-z]/);
   });
 });

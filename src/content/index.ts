@@ -1,6 +1,11 @@
 import type { Card, Generator, LessonBlock, Question, SubjectId, Topic, Unit, UnitContent } from '../types';
 import { UNITS as MATHS_UNITS, BOOK_TITLE } from './maths8/book';
 import { MR_UNITS, MR_BOOK_TITLE } from './marathi7/book';
+import { SC_UNITS, SC_BOOK_TITLE } from './science8/book';
+import * as sc4 from './science8/ch4';
+import { generators as sc4gen } from './science8/ch4-engine';
+import * as sc6 from './science8/ch6';
+import { generators as sc6gen } from './science8/ch6-engine';
 import * as mr8 from './marathi7/lesson8';
 import * as mr9 from './marathi7/lesson9';
 import * as mr10 from './marathi7/lesson10';
@@ -29,9 +34,12 @@ const CONTENT: Record<string, UnitContent> = {
   'mr7-l9': { lessons: mr9.lessons, questions: mr9.questions, generators: [], cards: mr9.cards },
   'mr7-l10': { lessons: mr10.lessons, questions: mr10.questions, generators: [], cards: mr10.cards },
   'mr7-gr': { lessons: mrgr.lessons, questions: mrgr.questions, generators: mrgr.generators, cards: mrgr.cards },
+  // Science (Cambridge Lower Secondary Science 8)
+  'sc8-c4': { lessons: sc4.lessons, questions: sc4.questions, generators: sc4gen, cards: sc4.cards },
+  'sc8-c6': { lessons: sc6.lessons, questions: sc6.questions, generators: sc6gen, cards: sc6.cards },
 };
 
-export const UNITS: Unit[] = [...MATHS_UNITS, ...MR_UNITS];
+export const UNITS: Unit[] = [...MATHS_UNITS, ...MR_UNITS, ...SC_UNITS];
 
 export interface Subject {
   id: string;
@@ -45,13 +53,13 @@ export interface Subject {
 export const SUBJECTS: Subject[] = [
   { id: 'maths', name: 'Mathematics', available: true, path: '/maths', book: BOOK_TITLE, color: '#4f46e5' },
   { id: 'marathi', name: 'Marathi', available: true, path: '/marathi', book: MR_BOOK_TITLE, color: '#db2777' },
-  { id: 'science', name: 'Science', available: false, color: '#059669' },
+  { id: 'science', name: 'Science', available: true, path: '/science', book: SC_BOOK_TITLE, color: '#059669' },
   { id: 'ss', name: 'Social Science', available: false, color: '#d97706' },
   { id: 'english', name: 'English', available: false, color: '#0284c7' },
   { id: 'hindi', name: 'Hindi', available: false, color: '#dc2626' },
 ];
 
-export { BOOK_TITLE, MR_BOOK_TITLE };
+export { BOOK_TITLE, MR_BOOK_TITLE, SC_BOOK_TITLE };
 
 export const unitsOf = (subject: SubjectId) => UNITS.filter((u) => u.subject === subject);
 export const subjectOf = (u: Unit) => SUBJECTS.find((s) => s.id === u.subject)!;
@@ -65,6 +73,7 @@ export const getTopic = (id: string) => topicIndex.get(id);
 export const unitLabel = (u: Unit) =>
   u.subject === 'marathi'
     ? u.kind === 'grammar' ? 'व्याकरण' : `पाठ ${u.number}`
+    : u.kind === 'chapter' ? `Chapter ${u.number}`
     : u.kind === 'unit' ? `Unit ${u.number}` : u.kind === 'project' ? `Project ${u.number}` : 'Skills';
 
 export const lessonFor = (topicId: string): LessonBlock[] | undefined => {

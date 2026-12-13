@@ -57,6 +57,8 @@ export interface WriteQ extends QBase {
   model: string;
   /** Optional English meaning of the model answer */
   modelEn?: string;
+  /** Exam marks, shown as "(3 marks)" — science short and long answers */
+  marks?: number;
 }
 export type Question = MCQ | TFQ | ARQ | InputQ | MatchQ | WriteQ;
 
@@ -105,12 +107,12 @@ export interface Topic {
   title: string;
 }
 
-export type SubjectId = 'maths' | 'marathi';
+export type SubjectId = 'maths' | 'marathi' | 'science';
 
 export interface Unit {
   id: string;
   subject: SubjectId;
-  kind: 'unit' | 'project' | 'skills' | 'grammar';
+  kind: 'unit' | 'project' | 'skills' | 'grammar' | 'chapter';
   number: number;
   title: string;
   strand: string;

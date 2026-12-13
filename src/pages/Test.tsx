@@ -32,13 +32,15 @@ export function MockTest() {
   const [count, setCount] = useState(15);
   const [minutes, setMinutes] = useState(30);
   const [withAR, setWithAR] = useState(true);
+  const [withWritten, setWithWritten] = useState(true);
   const [run, setRun] = useState<Running | null>(null);
   const [result, setResult] = useState<{ run: Running; ms: number } | null>(null);
 
   const start = () => {
     const topicIds = available.filter((u) => units.includes(u.id)).flatMap((u) => u.topics.map((t) => t.id)).filter((t) => topicHasPractice(t, s.customQuestions));
     const hasMaths = available.some((u) => units.includes(u.id) && u.subject === 'maths');
-    const qs = buildTest(topicIds, count, withAR && hasMaths, getState());
+    const hasScience = available.some((u) => units.includes(u.id) && u.subject === 'science');
+    const qs = buildTest(topicIds, count, withAR && hasMaths, getState(), hasScience && withWritten ? 3 : 0);
     const title = available.filter((u) => units.includes(u.id)).map((u) => unitLabel(u)).join(', ');
     setRun({ title, qs, answers: qs.map(() => null), flagged: qs.map(() => false), startedAt: Date.now(), limitMs: minutes * 60_000 });
   };
@@ -74,6 +76,10 @@ export function MockTest() {
         {available.some((u) => units.includes(u.id) && u.subject === 'maths') && <div className="row">
           <Switch checked={withAR} onChange={setWithAR} label="Include Assertion & Reasoning" />
           <span>Include Assertion & Reasoning questions</span>
+        </div>}
+        {available.some((u) => units.includes(u.id) && u.subject === 'science') && <div className="row">
+          <Switch checked={withWritten} onChange={setWithWritten} label="Include written answers" />
+          <span>Add written answers at the end (2 short + 1 long) — write in your notebook, mark yourself after</span>
         </div>}
         <button className="btn primary big" disabled={units.length === 0} onClick={start}>Start test</button>
       </div>
@@ -156,6 +162,14 @@ function TestRunner({ run, setRun, onSubmit }: { run: Running; setRun: (r: Runni
       <div className={`work ${pad ? 'with-pad' : ''}`}>
         <div className="card qcard">
           <QuestionView key={q.id} q={q} response={run.answers[i]} onChange={setAnswer} onSubmit={() => i < run.qs.length - 1 && setI(i + 1)} />
+          {q.type === 'write' && (
+            <div className="actions" style={{ marginTop: 0 }}>
+              <button className={`btn ${run.answers[i] === 'done' ? 'primary' : ''}`} onClick={() => setAnswer(run.answers[i] === 'done' ? null : 'done')}>
+                <CheckCircle2 size={18} /> {run.answers[i] === 'done' ? 'Written in my notebook' : 'I have written it'}
+              </button>
+              <span className="muted small">You will see the model answer after the test.</span>
+            </div>
+          )}
           <div className="actions">
             <button className="btn" disabled={i === 0} onClick={() => setI(i - 1)}><ArrowLeft size={18} /> Back</button>
             {i < run.qs.length - 1 ? (
@@ -189,31 +203,35 @@ function TestRunner({ run, setRun, onSubmit }: { run: Running; setRun: (r: Runni
 
 function TestResult({ run, ms, onAgain }: { run: Running; ms: number; onAgain: () => void }) {
   const marks = useMemo(() => run.qs.map((q, k) => isCorrect(q, run.answers[k])), [run]);
-  const score = marks.filter(Boolean).length;
+  const auto = run.qs.map((_, k) => k).filter((k) => run.qs[k].type !== 'write');
+  const written = run.qs.map((_, k) => k).filter((k) => run.qs[k].type === 'write');
+  const score = auto.filter((k) => marks[k]).length;
+  const total = auto.length;
   const saved = useRef(false);
 
   useEffect(() => {
     if (saved.current) return;
     saved.current = true;
     sounds.done();
-    run.qs.forEach((q, k) => isAnswered(q, run.answers[k]) && recordAttempt({ q, firstTry: marks[k], solved: marks[k], wrongOnce: !marks[k], hints: 0, ms: ms / run.qs.length, mode: 'test' }));
-    update((s) => { s.tests.push({ at: Date.now(), title: run.title, score, total: run.qs.length, ms }); });
-  }, [run, marks, score, ms]);
+    run.qs.forEach((q, k) => q.type !== 'write' && isAnswered(q, run.answers[k]) && recordAttempt({ q, firstTry: marks[k], solved: marks[k], wrongOnce: !marks[k], hints: 0, ms: ms / run.qs.length, mode: 'test' }));
+    update((s) => { s.tests.push({ at: Date.now(), title: run.title, score, total, ms }); });
+  }, [run, marks, score, total, ms]);
 
   const byTopic = new Map<string, { right: number; total: number }>();
-  run.qs.forEach((q, k) => {
+  auto.forEach((k) => {
+    const q = run.qs[k];
     const e = byTopic.get(q.topicId) ?? { right: 0, total: 0 };
     e.total++;
     if (marks[k]) e.right++;
     byTopic.set(q.topicId, e);
   });
-  const pct = Math.round((score / run.qs.length) * 100);
+  const pct = total ? Math.round((score / total) * 100) : 0;
 
   return (
     <div style={{ maxWidth: 820 }}>
       <TopBar title="Test results" crumb={run.title} />
       <div className="grid three">
-        <div className="card stat"><div className="v">{score} / {run.qs.length}</div><div className="l">Score</div></div>
+        <div className="card stat"><div className="v">{score} / {total}</div><div className="l">Score</div></div>
         <div className="card stat"><div className="v" style={{ color: pct >= 80 ? 'var(--good)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)' }}>{pct}%</div><div className="l">Percentage</div></div>
         <div className="card stat"><div className="v">{fmtDuration(ms)}</div><div className="l">Time taken</div></div>
       </div>
@@ -228,16 +246,56 @@ function TestResult({ run, ms, onAgain }: { run: Running; ms: number; onAgain: (
             </div>
           );
         })}
-        {score < run.qs.length && <p className="muted small" style={{ marginTop: 10 }}>Wrong answers have been added to your mistake notebook.</p>}
+        {score < total && <p className="muted small" style={{ marginTop: 10 }}>Wrong answers have been added to your mistake notebook.</p>}
       </div>
       <div className="section">
         <h2>Check your answers</h2>
         <div className="stack">
-          {run.qs.map((q, k) => <ReviewItem key={k} n={k + 1} q={q} r={run.answers[k]} ok={marks[k]} />)}
+          {auto.map((k) => <ReviewItem key={k} n={k + 1} q={run.qs[k]} r={run.answers[k]} ok={marks[k]} />)}
         </div>
       </div>
+      {written.length > 0 && (
+        <div className="section">
+          <h2>Written answers — mark yourself</h2>
+          <p className="muted small">Compare what you wrote in your notebook with the model answer. Be honest: did you get all the key points?</p>
+          <div className="stack">
+            {written.map((k) => <WrittenItem key={k} n={k + 1} q={run.qs[k]} ms={ms / run.qs.length} />)}
+          </div>
+        </div>
+      )}
       <div className="actions">
         <button className="btn primary big" onClick={onAgain}>New test</button>
+      </div>
+    </div>
+  );
+}
+
+function WrittenItem({ n, q, ms }: { n: number; q: Question; ms: number }) {
+  const [done, setDone] = useState<boolean | null>(null);
+  if (q.type !== 'write') return null;
+  const mark = (ok: boolean) => {
+    if (done !== null) return;
+    setDone(ok);
+    recordAttempt({ q, firstTry: ok, solved: ok, wrongOnce: !ok, hints: 0, ms, mode: 'test' });
+  };
+  return (
+    <div className="card">
+      <strong>Q{n}. </strong><Rich inline text={q.prompt} />{q.marks ? <span className="muted small"> ({q.marks} marks)</span> : null}
+      <div className="model" style={{ marginTop: 10 }}>
+        <div className="label">Model answer</div>
+        <Rich text={q.model} />
+      </div>
+      <div className="actions" style={{ marginTop: 8 }}>
+        {done === null ? (
+          <>
+            <button className="btn primary" onClick={() => mark(true)}><CheckCircle2 size={18} /> My answer matches</button>
+            <button className="btn" onClick={() => mark(false)}><XCircle size={18} /> Not yet</button>
+          </>
+        ) : (
+          <span className={`chip ${done ? 'good' : 'weak'}`}>{done ? 'Well done!' : 'Added to your mistake notebook to try again'}</span>
+        )}
+        <span className="spacer" />
+        <ReportButton target={questionTarget(q, 'test')} label="Report a mistake" />
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
 import { bankQuestion, getTopic, getUnit, lessonFor, unitLabel } from '../content';
-import { answerText, isAnswered, isCorrect, matchRightCount, responseText } from '../lib/check';
+import { answerText, isAnswered, isCorrect, isMarathi, matchRightCount, responseText } from '../lib/check';
 import { Speak } from '../components/Speak';
 import { ReportButton, questionTarget } from '../components/Report';
 import { Rich } from '../components/Rich';
@@ -336,8 +336,8 @@ export function Practice() {
             <Hints hints={q.hints} shown={hints} />
             {q.type === 'write' && (showModel || status !== 'answering') && (
               <div className="model">
-                <div className="row" style={{ gap: 6 }}><span className="label">Model answer</span><Speak text={q.model} /></div>
-                <Rich className="lang-mr" text={q.model} />
+                <div className="row" style={{ gap: 6 }}><span className="label">Model answer</span>{isMarathi(q) && <Speak text={q.model} />}</div>
+                <Rich className={isMarathi(q) ? 'lang-mr' : ''} text={q.model} />
                 {q.modelEn && <Rich className="lang-en" text={q.modelEn} />}
               </div>
             )}

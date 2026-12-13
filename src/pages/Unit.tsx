@@ -17,7 +17,7 @@ export function UnitPage() {
 
   return (
     <div>
-      <TopBar back={u.kind === 'skills' ? '/' : u.subject === 'marathi' ? '/marathi' : '/maths'} title={u.title} crumb={`${unitLabel(u)}${u.pages ? ` · Book pages ${u.pages}` : ''}`} />
+      <TopBar back={u.kind === 'skills' ? '/' : `/${u.subject}`} title={u.title} crumb={`${unitLabel(u)}${u.pages ? ` · Book pages ${u.pages}` : ''}`} />
 
       <div className="stack">
         {u.topics.map((t) => {
@@ -51,7 +51,7 @@ export function UnitPage() {
       </div>
 
       <div className="section">
-        <h2>More for this {u.subject === 'marathi' ? (u.kind === 'grammar' ? 'section' : 'lesson') : u.kind === 'unit' ? 'unit' : u.kind === 'project' ? 'project' : 'skill'}</h2>
+        <h2>More for this {u.subject === 'marathi' ? (u.kind === 'grammar' ? 'section' : 'lesson') : u.kind === 'unit' || u.kind === 'chapter' ? u.kind : u.kind === 'project' ? 'project' : 'skill'}</h2>
         <div className="grid three">
           {practicable.length > 1 && (
             <Link to={`/practice/unit/${u.id}`} className="tile">
@@ -64,7 +64,7 @@ export function UnitPage() {
             <Link to={`/cards/${u.id}`} className="tile">
               <div className="icon"><Layers size={22} /></div>
               <div className="t">Revision cards</div>
-              <div className="d">{u.subject === 'marathi' ? 'Key words & answers' : 'Key facts & formulas'}</div>
+              <div className="d">{u.subject === 'marathi' ? 'Key words & answers' : u.subject === 'science' ? 'Key words & facts' : 'Key facts & formulas'}</div>
             </Link>
           )}
           {u.kind !== 'skills' && practicable.length > 0 && (

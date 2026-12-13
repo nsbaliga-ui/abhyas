@@ -18,7 +18,8 @@ export function Subject({ subject }: { subject: SubjectId }) {
   return (
     <div>
       <TopBar title={mr ? 'मराठी (Marathi)' : subj.name} crumb={subj.book} />
-      <p className="muted small" style={{ marginTop: -8 }}>Tap ☆ to mark the {mr ? 'lessons' : 'units'} you're studying in class now — they appear on the Home screen.</p>
+      <p className="muted small" style={{ marginTop: -8 }}>Tap ☆ to mark the {mr ? 'lessons' : subject === 'science' ? 'chapters' : 'units'} you're studying in class now — they appear on the Home screen.</p>
+      {subject === 'science' && <p className="muted small">✍️ Some questions are written answers: write them in your notebook, then compare with the model answer and mark yourself.</p>}
       {mr && <p className="muted small">🔊 Tap the speaker buttons to hear Marathi read aloud. Written answers go in your notebook — the app shows model answers to compare.</p>}
       <div className="card" style={{ padding: '4px 14px' }}>
         {unitsOf(subject).filter((u) => u.kind !== 'skills').map((u) => {

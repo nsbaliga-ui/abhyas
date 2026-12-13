@@ -99,8 +99,9 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
 
       {q.type === 'match' && <MatchAnswer q={q} value={response} onChange={onChange} locked={locked} reveal={!!revealCorrect} />}
 
+      {q.type === 'write' && q.marks && <div className="small muted" style={{ marginTop: -4 }}>({q.marks} mark{q.marks > 1 ? 's' : ''})</div>}
       {q.type === 'write' && (
-        <div className="write-note">✍️ Write your answer in your notebook. Then tap <strong>Show model answer</strong> to compare.</div>
+        <div className="write-note">✍️ Write your answer in your notebook. Then compare it with the <strong>model answer</strong>.</div>
       )}
 
       {q.type === 'input' && (
@@ -119,7 +120,7 @@ function TypedAnswer({ q, value, onChange, onSubmit, locked, mark }: {
   mark?: 'right' | 'wrong' | null;
 }) {
   const touch = isTouch();
-  const [pad, setPad] = useState(touch);
+  const [pad, setPad] = useState(touch && q.answer.kind !== 'text');
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!touch && !locked) ref.current?.focus();
