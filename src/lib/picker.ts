@@ -69,20 +69,38 @@ export function nextQuestion(scope: Scope, s: AppState, seenThisSession: Set<str
     const best = Math.min(...qs.map((q) => levelDistance(q.level, level)));
     return qs.filter((q) => levelDistance(q.level, level) === best);
   };
-  // avoid the question types used in the last few questions, so practice feels varied
-  const recent = new Set([...seenThisSession].filter((id) => id.startsWith('gen:')).slice(-5).map((id) => id.split(':')[1]));
-  const freshGens = gens.filter((g) => !recent.has(g.id));
-  const gensPool = freshGens.length ? freshGens : gens;
-  const gensAtLevel = gensPool.length ? (() => {
-    const best = Math.min(...gensPool.map((g) => levelDistance(g.level, level)));
-    // also allow one level either side, so she sees a wider mix of question types
-    return gensPool.filter((g) => levelDistance(g.level, level) <= Math.max(best, 1) && (levelDistance(g.level, level) === best || rng.next() < 0.35));
-  })() : [];
+  // Variety: prefer recipes she has not used for a long time (across all her practice, not just today)
+  const genOf = (qid: string) => (qid.startsWith('gen:') ? qid.split(':')[1] : '');
+  const history = [...s.attempts.filter((a) => a.topicId === topicId).map((a) => a.qid), ...seenThisSession].map(genOf);
+  const ago = new Map<string, number>(); // how many questions ago each recipe was last used
+  for (let i = history.length - 1, k = 0; i >= 0; i--, k++) if (history[i] && !ago.has(history[i])) ago.set(history[i], k);
+  const recentSession = new Set([...seenThisSession].map(genOf).filter(Boolean).slice(-Math.min(6, Math.floor(gens.length / 2))));
+  const pickGen = (): Generator | null => {
+    if (gens.length === 0) return null;
+    const pool = gens.filter((g) => !recentSession.has(g.id));
+    const use = pool.length ? pool : gens;
+    const best = Math.min(...use.map((g) => levelDistance(g.level, level)));
+    const weights = use.map((g) => {
+      const d = levelDistance(g.level, level);
+      // her level first, one level either side sometimes, two levels away rarely
+      const lv = d === best ? 1 : d <= 1 ? 0.45 : 0.08;
+      const a = ago.get(g.id);
+      const fresh = a === undefined ? 4 : a < 3 ? 0.1 : Math.min(1 + a / 8, 3);
+      return lv * fresh;
+    });
+    let w = rng.next() * weights.reduce((x, y) => x + y, 0);
+    for (let i = 0; i < use.length; i++) {
+      w -= weights[i];
+      if (w <= 0) return use[i];
+    }
+    return use[use.length - 1];
+  };
+  const gen = pickGen();
 
   // unseen bank questions first (60% of the time if generators exist), else generated, else any fresh bank question
   const unseenAtLevel = byLevel(unseen);
-  if (unseenAtLevel.length && (gensAtLevel.length === 0 || rng.next() < 0.4)) return rng.pick(unseenAtLevel);
-  if (gensAtLevel.length) return fromGenerator(rng.pick(gensAtLevel));
+  if (unseenAtLevel.length && (!gen || rng.next() < 0.4)) return rng.pick(unseenAtLevel);
+  if (gen) return fromGenerator(gen);
   const freshAtLevel = byLevel(fresh);
   if (freshAtLevel.length) return rng.pick(freshAtLevel);
   if (bank.length) return rng.pick(bank); // everything seen this session — repeat

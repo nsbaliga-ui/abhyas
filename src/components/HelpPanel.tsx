@@ -19,10 +19,14 @@ export function similarExample(q: Question, custom: Question[]): Question | null
     const g = ALL_GENERATORS.find((x) => x.id === gid);
     if (g) {
       // try a few seeds and keep one that looks different from her question
+      let last: Question | null = null;
       for (let k = 1; k < 6; k++) {
         const ex = fromGenerator(g, (seed + k * 7919) % 2147483647);
         if (answerText(ex) !== answerText(q)) return ex;
+        if (ex.prompt !== q.prompt) last = ex;
       }
+      // True/False or fixed-order questions often share the answer; a new prompt is still a fair example
+      if (last) return last;
     }
   }
   // same topic, same kind of question

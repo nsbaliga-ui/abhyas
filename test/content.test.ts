@@ -90,7 +90,7 @@ describe('question bank', () => {
     for (const q of ALL_BANK) validate(q);
   });
   it('content units have lessons for every topic', () => {
-    for (const id of ['m8-u9', 'm8-u10', 'm8-p3', 'skills', 'mr7-l8', 'mr7-l9', 'mr7-l10', 'mr7-gr']) {
+    for (const id of ['m8-u9', 'm8-u10', 'm8-u11', 'm8-p3', 'skills', 'mr7-l8', 'mr7-l9', 'mr7-l10', 'mr7-gr']) {
       const u = UNITS.find((x) => x.id === id)!;
       for (const t of u.topics) expect(lessonFor(t.id), t.id).toBeTruthy();
     }
@@ -124,6 +124,21 @@ describe('drills', () => {
 });
 
 describe('picker', () => {
+  it('varies the kind of question within one topic', () => {
+    for (const topic of ['m8-u11-1', 'm8-u11-2', 'm8-u11-3', 'm8-u11-4', 'm8-u10-2']) {
+      const s = defaultState();
+      const seen = new Set<string>();
+      const recipes: string[] = [];
+      for (let i = 0; i < 12; i++) {
+        const q = nextQuestion({ topicIds: [topic] }, s, seen)!;
+        seen.add(q.id);
+        recipes.push(q.id.startsWith('gen:') ? q.id.split(':')[1] : 'bank:' + q.id);
+      }
+      expect(new Set(recipes).size, topic).toBeGreaterThanOrEqual(7);
+      // never the same recipe twice in a row
+      for (let i = 1; i < recipes.length; i++) expect(recipes[i], topic).not.toBe(recipes[i - 1]);
+    }
+  });
   it('picks practice questions and builds tests', () => {
     const s = defaultState();
     const seen = new Set<string>();

@@ -33,7 +33,7 @@ describe('"What is this question asking?"', () => {
       const q = fromGenerator(g, 777);
       const ex = similarExample(q, [])!;
       expect(ex.id.startsWith(`gen:${g.id}:`)).toBe(true);
-      if (g.id !== 'e92-special' && g.id !== 'ep3-regular' && !/-ar\d*$/.test(g.id)) expect(answerText(ex), g.id).not.toBe(answerText(q));
+      if (g.id !== 'e92-special' && g.id !== 'ep3-regular' && !/-ar\d*$/.test(g.id) && q.type !== 'tf' && !(q.type === 'mcq' && q.fixedOrder)) expect(answerText(ex), g.id).not.toBe(answerText(q));
     }
   });
 });
