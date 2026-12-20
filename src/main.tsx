@@ -7,18 +7,21 @@ import { App } from './App';
 import { ToastProvider } from './components/ui';
 import { registerSW } from 'virtual:pwa-register';
 
-// Ask the browser to keep our saved progress even when storage is low.
-navigator.storage?.persist?.().catch(() => {});
+// When a smaller screen size is chosen, index.html runs the app inside a scaled frame: the outer page stays empty.
+if (!(window as { __abhyasShell?: boolean }).__abhyasShell) {
+  // Ask the browser to keep our saved progress even when storage is low.
+  navigator.storage?.persist?.().catch(() => {});
 
-// When a new version is published, switch to it straight away (the page reloads once).
-registerSW({ immediate: true });
+  // When a new version is published, switch to it straight away (the page reloads once).
+  registerSW({ immediate: true });
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <HashRouter>
-      <ToastProvider>
-        <App />
-      </ToastProvider>
-    </HashRouter>
-  </React.StrictMode>,
-);
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <HashRouter>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </HashRouter>
+    </React.StrictMode>,
+  );
+}
