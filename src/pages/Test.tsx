@@ -23,6 +23,9 @@ interface Running {
   limitMs: number; // 0 = no limit
 }
 
+/** Subjects whose tests can end with written answers. */
+const hasWritten = (u: { subject: string }) => u.subject === 'science' || u.subject === 'ss';
+
 export function MockTest() {
   const s = useAppState();
   const [params] = useSearchParams();
@@ -39,8 +42,8 @@ export function MockTest() {
   const start = () => {
     const topicIds = available.filter((u) => units.includes(u.id)).flatMap((u) => u.topics.map((t) => t.id)).filter((t) => topicHasPractice(t, s.customQuestions));
     const hasMaths = available.some((u) => units.includes(u.id) && u.subject === 'maths');
-    const hasScience = available.some((u) => units.includes(u.id) && u.subject === 'science');
-    const qs = buildTest(topicIds, count, withAR && hasMaths, getState(), hasScience && withWritten ? 3 : 0);
+    const written = available.some((u) => units.includes(u.id) && hasWritten(u));
+    const qs = buildTest(topicIds, count, withAR && hasMaths, getState(), written && withWritten ? 3 : 0);
     const title = available.filter((u) => units.includes(u.id)).map((u) => unitLabel(u)).join(', ');
     setRun({ title, qs, answers: qs.map(() => null), flagged: qs.map(() => false), startedAt: Date.now(), limitMs: minutes * 60_000 });
   };
@@ -77,7 +80,7 @@ export function MockTest() {
           <Switch checked={withAR} onChange={setWithAR} label="Include Assertion & Reasoning" />
           <span>Include Assertion & Reasoning questions</span>
         </div>}
-        {available.some((u) => units.includes(u.id) && u.subject === 'science') && <div className="row">
+        {available.some((u) => units.includes(u.id) && hasWritten(u)) && <div className="row">
           <Switch checked={withWritten} onChange={setWithWritten} label="Include written answers" />
           <span>Add written answers at the end (2 short + 1 long) — write in your notebook, mark yourself after</span>
         </div>}

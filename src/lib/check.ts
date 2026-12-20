@@ -56,6 +56,8 @@ const normText = (s: string) =>
   clean(s)
     .toLowerCase()
     .replace(/[.!?]+$/, '')
+    .replace(/([a-z])[-−–](?=[a-z])/g, '$1 ') // "high-yielding" = "high yielding"
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC') // "Harṣha" = "Harsha"
     .replace(/\s+/g, ' ');
 
 export function checkTyped(spec: AnswerSpec, input: string): boolean {

@@ -64,7 +64,7 @@ export function UnitPage() {
             <Link to={`/cards/${u.id}`} className="tile">
               <div className="icon"><Layers size={22} /></div>
               <div className="t">Revision cards</div>
-              <div className="d">{u.subject === 'marathi' ? 'Key words & answers' : u.subject === 'science' ? 'Key words & facts' : 'Key facts & formulas'}</div>
+              <div className="d">{u.subject === 'marathi' ? 'Key words & answers' : u.subject === 'science' || u.subject === 'ss' ? 'Key words & facts' : 'Key facts & formulas'}</div>
             </Link>
           )}
           {u.kind !== 'skills' && practicable.length > 0 && (

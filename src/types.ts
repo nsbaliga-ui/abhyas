@@ -107,7 +107,7 @@ export interface Topic {
   title: string;
 }
 
-export type SubjectId = 'maths' | 'marathi' | 'science';
+export type SubjectId = 'maths' | 'marathi' | 'science' | 'ss';
 
 export interface Unit {
   id: string;

@@ -6,6 +6,11 @@ import * as sc4 from './science8/ch4';
 import { generators as sc4gen } from './science8/ch4-engine';
 import * as sc6 from './science8/ch6';
 import { generators as sc6gen } from './science8/ch6-engine';
+import { SS_UNITS, SS_BOOK_TITLE } from './social7/book';
+import * as ss1 from './social7/ch1';
+import * as ss2 from './social7/ch2';
+import * as ss3 from './social7/ch3';
+import * as ss6 from './social7/ch6';
 import * as mr8 from './marathi7/lesson8';
 import * as mr9 from './marathi7/lesson9';
 import * as mr10 from './marathi7/lesson10';
@@ -37,9 +42,14 @@ const CONTENT: Record<string, UnitContent> = {
   // Science (Cambridge Lower Secondary Science 8)
   'sc8-c4': { lessons: sc4.lessons, questions: sc4.questions, generators: sc4gen, cards: sc4.cards },
   'sc8-c6': { lessons: sc6.lessons, questions: sc6.questions, generators: sc6gen, cards: sc6.cards },
+  // Social Science (NCERT Exploring Society, Grade 7 Part 2)
+  'ss7-c1': { lessons: ss1.lessons, questions: ss1.questions, generators: ss1.generators, cards: ss1.cards },
+  'ss7-c2': { lessons: ss2.lessons, questions: ss2.questions, generators: ss2.generators, cards: ss2.cards },
+  'ss7-c3': { lessons: ss3.lessons, questions: ss3.questions, generators: ss3.generators, cards: ss3.cards },
+  'ss7-c6': { lessons: ss6.lessons, questions: ss6.questions, generators: ss6.generators, cards: ss6.cards },
 };
 
-export const UNITS: Unit[] = [...MATHS_UNITS, ...MR_UNITS, ...SC_UNITS];
+export const UNITS: Unit[] = [...MATHS_UNITS, ...MR_UNITS, ...SC_UNITS, ...SS_UNITS];
 
 export interface Subject {
   id: string;
@@ -54,12 +64,12 @@ export const SUBJECTS: Subject[] = [
   { id: 'maths', name: 'Mathematics', available: true, path: '/maths', book: BOOK_TITLE, color: '#4f46e5' },
   { id: 'marathi', name: 'Marathi', available: true, path: '/marathi', book: MR_BOOK_TITLE, color: '#db2777' },
   { id: 'science', name: 'Science', available: true, path: '/science', book: SC_BOOK_TITLE, color: '#059669' },
-  { id: 'ss', name: 'Social Science', available: false, color: '#d97706' },
+  { id: 'ss', name: 'Social Science', available: true, path: '/ss', book: SS_BOOK_TITLE, color: '#d97706' },
   { id: 'english', name: 'English', available: false, color: '#0284c7' },
   { id: 'hindi', name: 'Hindi', available: false, color: '#dc2626' },
 ];
 
-export { BOOK_TITLE, MR_BOOK_TITLE, SC_BOOK_TITLE };
+export { BOOK_TITLE, MR_BOOK_TITLE, SC_BOOK_TITLE, SS_BOOK_TITLE };
 
 export const unitsOf = (subject: SubjectId) => UNITS.filter((u) => u.subject === subject);
 export const subjectOf = (u: Unit) => SUBJECTS.find((s) => s.id === u.subject)!;

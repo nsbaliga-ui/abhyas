@@ -5,6 +5,7 @@
  */
 import type { Question } from '../types';
 import { isMarathi } from '../lib/check';
+import { SS_GEN_EXPLAIN } from './social7/explain-ss';
 import { marathiExplain, MR_GEN_EXPLAIN, MR_TOPIC_CONTEXT } from './marathi7/explain-mr';
 
 export interface Explain {
@@ -182,6 +183,8 @@ export const GEN_EXPLAIN: Record<string, Explain> = {
   's66-tf': { given: 'A sentence about rocks in space.', find: 'Whether it is True or False.', start: 'Think about where each kind of space rock is found.' },
   's66-order': { given: 'One step in what happens after an asteroid impact.', find: 'The step that comes next.', start: 'Impact → dust → less sunlight → plants die → animals die.' },
 
+  // ---------- Social Science: written next to each recipe, in social7/kit.ts ----------
+  ...SS_GEN_EXPLAIN,
   // ---------- Unit 11: Graphs ----------
   'g111-eval': { given: 'A function like y = 3x + 2 and a value of x.', find: 'The value of y.', start: 'Put the x number in place of x, then work it out: multiply first, then add or subtract.' },
   'g111-xfromy': { given: 'A function and a value of **y**.', find: 'The value of x that gives that y.', start: 'Work backwards: undo the + or − first, then undo the ×.' },
@@ -251,6 +254,26 @@ const TOPIC_CONTEXT: Record<string, string> = {
   'sc8-c6-3': 'This question is about **dispersion**: a prism or raindrops splitting white light into colours.',
   'sc8-c6-4': 'This question is about **coloured light**: mixing lights, filters and coloured objects.',
   'sc8-c6-5': 'This question is about **galaxies** and **light-years**.',
+  'ss7-c1-1': 'This question is about what **agriculture** is and how farming began in India.',
+  'ss7-c1-2': 'This question is about **climate, the two monsoons** and the crop seasons **kharif, rabi and zaid**.',
+  'ss7-c1-3': 'This question is about the **soils of India** and how to look after them.',
+  'ss7-c1-4': 'This question is about **irrigation** (how crops get water) and **seeds**.',
+  'ss7-c1-5': 'This question is about **traditional, modern and sustainable** farming.',
+  'ss7-c2-1': 'This question is about **land and sea neighbours** of India.',
+  'ss7-c2-2': 'This question is about India\'s links with **China, Pakistan and Bangladesh**.',
+  'ss7-c2-3': 'This question is about India\'s links with **Nepal, Bhutan, Myanmar and Afghanistan**.',
+  'ss7-c2-4': 'This question is about India\'s links with **Sri Lanka and the Maldives**.',
+  'ss7-c2-5': 'This question is about our **wider sea neighbours**, from Thailand to Oman.',
+  'ss7-c3-1': 'This question is about King **Harsha** and the traveller **Xuanzang**.',
+  'ss7-c3-2': 'This question is about the **three powers** that fought for Kannauj, and Kashmir.',
+  'ss7-c3-3': 'This question is about the kingdoms of the **Deccan and the south**.',
+  'ss7-c3-4': 'This question is about **how people lived**: rule, trade, society, religion and science.',
+  'ss7-c3-5': 'This question is about the **Hunas** and the **Arabs**.',
+  'ss7-c6-1': 'This question is about the difference between a **state** and a **government**.',
+  'ss7-c6-2': 'This question is about **democracy**, **republic** and protecting rights.',
+  'ss7-c6-3': 'This question is about the three organs: **legislature, executive, judiciary**.',
+  'ss7-c6-4': 'This question is about how **citizens and the government** work together.',
+  'ss7-c6-5': 'This question is about the **three levels** of government and sharing power.',
   'sc8-c6-6': 'This question is about **asteroids, meteors and meteorites**, and what happens when big rocks hit the Earth.',
   'm8-p3': 'This question is about the angles of **quadrilaterals** (4-sided shapes) and **tessellating** (fitting shapes together with no gaps).',
   'skills-ar': 'This is an **Assertion & Reasoning** question.',

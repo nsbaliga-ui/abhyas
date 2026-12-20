@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, FlaskConical, Flag, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
+import { BarChart3, BookOpen, FlaskConical, Flag, Landmark, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { addStudyTime, update, useAppState } from './lib/store';
@@ -25,10 +25,11 @@ const NAV = [
   { to: '/maths', label: 'Maths', icon: BookOpen, bottom: true },
   { to: '/marathi', label: 'मराठी', icon: Languages, bottom: true },
   { to: '/science', label: 'Science', icon: FlaskConical, bottom: true },
+  { to: '/ss', label: 'Social Science', icon: Landmark, bottom: true },
   { to: '/mistakes', label: 'Mistakes', icon: NotebookPen, bottom: true },
   { to: '/test', label: 'Mock test', icon: ClipboardCheck, bottom: true },
   { to: '/drills', label: 'Speed drills', icon: Zap, bottom: false },
-  { to: '/progress', label: 'My progress', icon: BarChart3, bottom: true },
+  { to: '/progress', label: 'My progress', icon: BarChart3, bottom: false },
   { to: '/my-questions', label: 'My questions', icon: PenLine, bottom: false },
   { to: '/report', label: 'Report a problem', icon: Flag, bottom: false },
   { to: '/settings', label: 'Settings', icon: SettingsIcon, bottom: true },
@@ -130,6 +131,7 @@ export function App() {
             <Route path="/maths" element={<Subject key="maths" subject="maths" />} />
             <Route path="/marathi" element={<Subject key="marathi" subject="marathi" />} />
             <Route path="/science" element={<Subject key="science" subject="science" />} />
+            <Route path="/ss" element={<Subject key="ss" subject="ss" />} />
             <Route path="/unit/:unitId" element={<UnitPage />} />
             <Route path="/learn/:topicId" element={<Lesson />} />
             <Route path="/practice/:kind/:id" element={<Practice />} />
@@ -150,7 +152,7 @@ export function App() {
       <nav className="bottomnav" aria-label="Main">
         {NAV.filter((n) => n.bottom).map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-            <Icon size={22} /> <span>{label === 'My progress' ? 'Progress' : label === 'Mock test' ? 'Test' : label}</span>
+            <Icon size={22} /> <span>{label === 'Social Science' ? 'Social' : label === 'Mock test' ? 'Test' : label}</span>
           </NavLink>
         ))}
       </nav>

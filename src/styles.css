@@ -401,3 +401,20 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 /* reported mistakes (Settings) */
 .report-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); }
 .report-q { white-space: pre-wrap; margin-top: 6px; font-size: 0.95rem; }
+
+/* social science: tables, timelines, layers, month strips */
+.ltable { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+.ltable th, .ltable td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ltable thead th { background: var(--primary-soft); color: var(--ink); font-size: 0.88rem; }
+.tline { list-style: none; margin: 0; padding: 0 0 0 8px; text-align: left; }
+.tline li { position: relative; border-left: 3px solid var(--primary); padding: 0 0 14px 18px; display: grid; }
+.tline li:last-child { padding-bottom: 0; }
+.tline li::before { content: ''; position: absolute; left: -8px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--primary); }
+.tline .d { font-weight: 800; color: var(--primary); }
+.lstack { display: grid; gap: 6px; text-align: left; }
+.lstack > div { border-left: 8px solid var(--primary); background: var(--surface-2); border-radius: 8px; padding: 8px 12px; display: grid; }
+.lstack span { font-size: 0.93rem; color: var(--ink-2); }
+.months { display: grid; grid-template-columns: auto repeat(12, 1fr); gap: 4px; align-items: center; text-align: center; font-size: 0.85rem; }
+.months > span { text-align: left; font-weight: 700; padding-right: 6px; }
+.months i { height: 20px; border-radius: 4px; background: var(--surface-2); }
+@media (max-width: 480px) { .ltable { font-size: 0.9rem; } .ltable th, .ltable td { padding: 7px 6px; } }

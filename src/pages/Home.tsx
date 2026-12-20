@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap, Flag } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap, Flag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SUBJECTS, getUnit, unitHasContent, unitLabel } from '../content';
 import { today, useAppState } from '../lib/store';
@@ -54,12 +54,12 @@ export function Home() {
           <Link to="/maths" className="small">Change</Link>
         </div>
         {current.length === 0 ? (
-          <div className="card muted">Pick the units you're studying in class from the <Link to="/maths">Maths</Link>, <Link to="/marathi">Marathi</Link> or <Link to="/science">Science</Link> book (tap the ☆ star).</div>
+          <div className="card muted">Pick the units you're studying in class from the <Link to="/maths">Maths</Link>, <Link to="/marathi">Marathi</Link>, <Link to="/science">Science</Link> or <Link to="/ss">Social Science</Link> book (tap the ☆ star).</div>
         ) : (
           <div className="grid two">
             {current.map((u) => (
               <Link key={u!.id} to={`/unit/${u!.id}`} className="tile">
-                <div className="muted small">{unitLabel(u!)} · {u!.subject === 'marathi' ? 'मराठी' : u!.subject === 'science' ? 'Science' : 'Maths'}</div>
+                <div className="muted small">{unitLabel(u!)} · {u!.subject === 'marathi' ? 'मराठी' : u!.subject === 'science' ? 'Science' : u!.subject === 'ss' ? 'Social Science' : 'Maths'}</div>
                 <div className="t">{u!.title}</div>
                 <div className="d">{unitHasContent(u!.id, s.customQuestions) ? `${u!.topics.length} topic${u!.topics.length > 1 ? 's' : ''} · Learn & practise` : 'Content coming soon'}</div>
               </Link>
@@ -98,6 +98,11 @@ export function Home() {
               <div className="d">Key facts for quick revision</div>
             </Link>
           )}
+          <Link to="/progress" className="tile">
+            <div className="icon" style={{ background: 'var(--good-soft)', color: 'var(--good)' }}><BarChart3 size={22} /></div>
+            <div className="t">My progress</div>
+            <div className="d">See how each topic is going</div>
+          </Link>
           <Link to="/report" className="tile">
             <div className="icon" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}><Flag size={22} /></div>
             <div className="t">Report a problem</div>
