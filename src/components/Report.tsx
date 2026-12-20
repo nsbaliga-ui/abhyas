@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Question } from '../types';
 import { answerText, isMarathi } from '../lib/check';
 import { update, useAppState, type Report } from '../lib/store';
+import { sendReports, sendsReports } from '../lib/reportSync';
 import { copyText, questionPlain, topicLabel } from '../lib/util';
 import { Modal, useToast } from './ui';
 
@@ -58,7 +59,8 @@ export function ReportButton({ target, label = 'Report', className = 'btn small 
     setOpen(false);
     setReason(null);
     setNote('');
-    toast('Thank you! Saved for your parent to check.');
+    if (sendsReports()) void sendReports().then((ok) => toast(ok ? 'Thank you! Your report was sent.' : 'Saved! It will be sent when there is internet.'));
+    else toast('Thank you! Saved for your parent to check.');
   };
 
   return (
@@ -74,7 +76,7 @@ export function ReportButton({ target, label = 'Report', className = 'btn small 
             <button className="btn ghost icon-only" onClick={() => setOpen(false)} aria-label="Close"><X size={20} /></button>
           </div>
           <p className="small muted" style={{ marginTop: 0 }}>
-            Found something wrong? Tell us what. It is saved on this device so a parent can check it. Then carry on, or skip this {target.where === 'lesson' ? 'part' : 'question'}.
+            Found something wrong? Tell us what. {sendsReports() ? 'It is sent to your parent to be fixed.' : 'It is saved on this device so a parent can check it.'} Then carry on, or skip this {target.where === 'lesson' ? 'part' : 'question'}.
           </p>
           {already && <p className="small" style={{ color: 'var(--warn)' }}>You already reported this once. You can add another report.</p>}
           <div className="stack" style={{ gap: 8 }}>
@@ -88,7 +90,7 @@ export function ReportButton({ target, label = 'Report', className = 'btn small 
             ))}
           </div>
           <label className="field" style={{ marginTop: 12 }}>
-            <span>Anything to add? (optional)</span>
+            <span>Anything to add? (optional — don't write your name or school)</span>
             <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. the book says something different" />
           </label>
           <div className="actions">

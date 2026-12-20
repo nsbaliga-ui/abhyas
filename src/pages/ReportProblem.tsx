@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { getTopic } from '../content';
 import { getState, update, type AppState } from '../lib/store';
 import { TopBar, useToast } from '../components/ui';
+import { sendReports, sendsReports } from '../lib/reportSync';
 import { shareText } from '../components/Report';
 
 const PROBLEMS = [
@@ -44,6 +45,8 @@ export function ReportProblem() {
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState<string | null>(null);
 
+  const [sent, setSent] = useState<boolean | null>(null);
+
   const save = () => {
     const s = getState();
     const diag = diagnostics(s);
@@ -52,6 +55,8 @@ export function ReportProblem() {
       st.reports.push({ id: `${Date.now()}`, qid: 'app', topicId: '', text, answer: '', reason: problem!, note: note.trim(), where: 'app', at: Date.now(), diag });
     });
     setSaved(`Abhyas problem report\n${new Date().toLocaleString('en-IN')}\nProblem: ${text}\n\n${diag}`);
+    setSent(null);
+    if (sendsReports()) void sendReports().then(setSent);
     setProblem(null);
     setNote('');
   };
@@ -70,9 +75,9 @@ export function ReportProblem() {
         <div className="card center" style={{ padding: 28 }}>
           <CheckCircle2 size={44} color="var(--good)" />
           <h2>Thank you! Saved.</h2>
-          <p className="muted">Your parent will see it in Settings. The app also saved what it counted, so the problem can be found and fixed.</p>
+          <p className="muted">{!sendsReports() ? 'Your parent will see it in Settings.' : sent ? 'It was sent to your parent.' : sent === null ? 'Sending…' : 'It will be sent when there is internet.'} The app also saved what it counted, so the problem can be found and fixed.</p>
           <div className="actions" style={{ justifyContent: 'center' }}>
-            <button className="btn primary big" onClick={send}><Send size={18} /> Send it to Papa now</button>
+            {!sendsReports() && <button className="btn primary big" onClick={send}><Send size={18} /> Send it to Papa now</button>}
             <Link to="/" className="btn big">Done</Link>
           </div>
         </div>
@@ -93,7 +98,7 @@ export function ReportProblem() {
           ))}
         </div>
         <label className="field">
-          <span>What happened? (optional, but it helps a lot)</span>
+          <span>What happened? (optional, but it helps a lot — don't write your name or school)</span>
           <textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="e.g. I got 8 right but it said 5. Or: the Marathi question about … was marked wrong." />
         </label>

@@ -67,6 +67,8 @@ export interface Report {
   where: 'practice' | 'test' | 'lesson' | 'app';
   /** For app problems: a snapshot of recent answers and counts, so the problem can be traced. */
   diag?: string;
+  /** When it reached the parent's sheet (see reportSync.ts). */
+  sent?: number;
   at: number;
 }
 
