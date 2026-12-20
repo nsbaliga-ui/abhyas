@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { defaultState, exportBackup, importBackup, replaceState, today, update, useAppState, type Settings } from '../lib/store';
 import { downloadFile } from '../lib/util';
 import { openBirthday } from '../lib/birthday';
+import { SCREEN_SIZES, canResizeScreen, screenInfo, screenSize, setScreenSize } from '../lib/screenfit';
 import { ReportsSection } from '../components/ReportsSection';
 import { Seg, Switch, TopBar, useToast } from '../components/ui';
 
@@ -22,6 +23,14 @@ export function SettingsPage() {
     <div style={{ maxWidth: 720 }}>
       <TopBar title="Settings" />
       <div className="card stack">
+        {canResizeScreen() && (
+          <div className="stack" style={{ gap: 8 }}>
+            <div><strong>Screen size</strong><div className="small muted">If everything looks too big, choose a smaller number. The app reloads.</div></div>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <Seg value={screenSize()} onChange={setScreenSize} options={SCREEN_SIZES.map((v) => ({ v: v as number, label: `${v}%` }))} />
+            </div>
+          </div>
+        )}
         <div className="row">
           <div style={{ flex: 1 }}><strong>Theme</strong><div className="small muted">Light or dark colours</div></div>
           <Seg value={s.settings.theme} onChange={(v) => set('theme', v)} options={[{ v: 'light', label: 'Light' }, { v: 'dark', label: 'Dark' }, { v: 'system', label: 'Auto' }]} />
@@ -94,7 +103,7 @@ export function SettingsPage() {
           }}><RotateCcw size={18} /> Clear progress</button>
         </div>
       </div>
-      <p className="small muted center section">Abhyas · version 0.3 · updated {new Date(__BUILD_TIME__).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
+      <p className="small muted center section">Abhyas · version 0.3 · updated {new Date(__BUILD_TIME__).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}<br />Screen: {screenInfo()}</p>
     </div>
   );
 }

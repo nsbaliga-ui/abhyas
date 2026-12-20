@@ -1,3 +1,4 @@
+import { screenInfo } from '../lib/screenfit';
 import { CheckCircle2, Flag, Send } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -19,7 +20,7 @@ const PROBLEMS = [
 export function diagnostics(s: AppState): string {
   const fmt = (t: number) => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const lines = [
-    `App updated: ${fmt(new Date(__BUILD_TIME__).getTime())} · Screen: ${window.innerWidth}×${window.innerHeight}`,
+    `App updated: ${fmt(new Date(__BUILD_TIME__).getTime())} · Screen: ${screenInfo()}`,
     `Mistake notebook: ${Object.keys(s.mistakes).length} to fix · ${s.mastered} fixed so far`,
   ];
   const ls = s.lastSession;

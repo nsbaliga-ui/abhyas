@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { addStudyTime, update, useAppState } from './lib/store';
 import { birthdayInfo } from './lib/birthday';
+import { ScreenTip } from './components/ScreenTip';
 import { BirthdayCelebration } from './components/Birthday';
 import { Modal } from './components/ui';
 import { Home } from './pages/Home';
@@ -123,6 +124,7 @@ export function App() {
       </nav>
       <main className="main">
         <div className="container">
+          <ScreenTip />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/maths" element={<Subject key="maths" subject="maths" />} />

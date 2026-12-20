@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      // Screen size chosen in Settings (see src/lib/screenfit.ts)
+      try {
+        var size = Number(localStorage.getItem('abhyas:screen'));
+        if (size >= 30 && size < 100)
+          document.querySelector('meta[name="viewport"]').content =
+            'width=device-width, initial-scale=' + size / 100 + ', minimum-scale=' + size / 100 + ', viewport-fit=cover';
+      } catch (e) {}
+    </script>
     <meta name="theme-color" content="#4f46e5" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
