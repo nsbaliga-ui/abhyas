@@ -64,7 +64,7 @@ export interface Report {
   answer: string; // the answer the app gave
   reason: string;
   note: string;
-  where: 'practice' | 'test' | 'lesson' | 'app';
+  where: 'practice' | 'test' | 'lesson' | 'app' | 'question';
   /** For app problems: a snapshot of recent answers and counts, so the problem can be traced. */
   diag?: string;
   /** When it reached the parent's sheet (see reportSync.ts). */

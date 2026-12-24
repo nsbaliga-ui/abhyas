@@ -9,12 +9,13 @@ import { Tiler } from '../components/Tiler';
 import { TopBar } from '../components/ui';
 import { Speak } from '../components/Speak';
 import { ReportButton, lessonTarget } from '../components/Report';
+import { AskButton } from '../components/Ask';
 
-function Example({ b }: { b: Extract<LessonBlock, { type: 'example' }> }) {
+function Example({ b, en }: { b: Extract<LessonBlock, { type: 'example' }>; en?: boolean }) {
   const [shown, setShown] = useState(0);
   return (
     <div className="card example lesson-block">
-      <strong>{b.title}</strong>
+      <div className="prompt-row"><strong style={{ flex: 1 }}>{b.title}</strong>{en && <Speak lang="en" text={[b.title, b.problem, ...b.steps.slice(0, shown)].join('. ')} />}</div>
       <Rich text={b.problem} />
       <div className="steps">
         {b.steps.slice(0, shown).map((s, i) => (
@@ -59,23 +60,24 @@ export function QA({ b }: { b: Extract<LessonBlock, { type: 'qa' }> }) {
   );
 }
 
-export function Block({ b }: { b: LessonBlock }) {
+/** en: show 🔊 English read-aloud buttons (Maths lessons). */
+export function Block({ b, en }: { b: LessonBlock; en?: boolean }) {
   switch (b.type) {
     case 'text':
-      return <div className="card lesson-block"><Rich text={b.text} /></div>;
+      return <div className="card lesson-block">{en ? <div className="prompt-row"><Rich className="prompt" text={b.text} /><Speak lang="en" text={b.text} /></div> : <Rich text={b.text} />}</div>;
     case 'example':
-      return <Example b={b} />;
+      return <Example b={b} en={en} />;
     case 'tip':
       return (
         <div className="card tipbox lesson-block">
-          <div className="label"><Lightbulb size={16} style={{ verticalAlign: '-3px' }} /> Tip</div>
+          <div className="label prompt-row"><span style={{ flex: 1 }}><Lightbulb size={16} style={{ verticalAlign: '-3px' }} /> Tip</span>{en && <Speak lang="en" text={`Tip. ${b.text}`} />}</div>
           <Rich text={b.text} />
         </div>
       );
     case 'mistake':
       return (
         <div className="card mistakebox lesson-block">
-          <div className="label"><AlertTriangle size={16} style={{ verticalAlign: '-3px' }} /> Common mistake</div>
+          <div className="label prompt-row"><span style={{ flex: 1 }}><AlertTriangle size={16} style={{ verticalAlign: '-3px' }} /> Common mistake</span>{en && <Speak lang="en" text={`Common mistake. ${b.text}`} />}</div>
           <Rich text={b.text} />
         </div>
       );
@@ -134,7 +136,7 @@ export function Lesson() {
   return (
     <div style={{ maxWidth: 760 }}>
       <TopBar back={`/unit/${t.unit.id}`} title={`${t.topic.code !== 'P3' && !t.topic.title.startsWith(t.topic.code) ? t.topic.code + ' ' : ''}${t.topic.title}`} crumb={`${unitLabel(t.unit)} · ${t.unit.title}`} />
-      {blocks.map((b, i) => <Block key={i} b={b} />)}
+      {blocks.map((b, i) => <Block key={i} b={b} en={t.unit.subject === 'maths'} />)}
       <div className="card lesson-block center">
         <p style={{ fontWeight: 700 }}>Finished reading?</p>
         <div className="actions" style={{ justifyContent: 'center' }}>
@@ -149,8 +151,11 @@ export function Lesson() {
             </Link>
           )}
         </div>
-        <p className="small muted" style={{ marginTop: 14, marginBottom: 4 }}>Something wrong or confusing in this lesson?</p>
-        <ReportButton target={lessonTarget(t.topic.id, `${unitLabel(t.unit)} · ${t.topic.title}`)} label="Report a mistake" className="btn small" />
+        <p className="small muted" style={{ marginTop: 14, marginBottom: 4 }}>A question about this lesson, or something wrong in it?</p>
+        <div className="actions" style={{ justifyContent: 'center', marginTop: 0 }}>
+          <AskButton target={lessonTarget(t.topic.id, `${unitLabel(t.unit)} · ${t.topic.title}`)} label="Ask a question" className="btn small" />
+          <ReportButton target={lessonTarget(t.topic.id, `${unitLabel(t.unit)} · ${t.topic.title}`)} label="Report a mistake" className="btn small" />
+        </div>
       </div>
     </div>
   );

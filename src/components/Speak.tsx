@@ -1,10 +1,17 @@
 import { Volume2, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { canSpeak, speak, stopSpeaking } from '../lib/speak';
+import { getTopic } from '../content';
+import { canSpeak, speak, stopSpeaking, type SpeakLang } from '../lib/speak';
 import { useToast } from './ui';
 
-/** 🔊 button that reads Marathi text aloud. */
-export function Speak({ text, label, small = true }: { text: string; label?: string; small?: boolean }) {
+/** Which voice reads this topic aloud, or null where read-aloud is not offered. */
+export function speakLangFor(topicId: string): SpeakLang | null {
+  if (topicId.startsWith('mr')) return 'mr';
+  return getTopic(topicId)?.unit.subject === 'maths' ? 'en' : null;
+}
+
+/** 🔊 button that reads text aloud. It only starts when tapped; tap again to stop. */
+export function Speak({ text, label, small = true, lang = 'mr' }: { text: string; label?: string; small?: boolean; lang?: SpeakLang }) {
   const [on, setOn] = useState(false);
   const toast = useToast();
   useEffect(() => () => { if (on) stopSpeaking(); }, [on]);
@@ -16,7 +23,7 @@ export function Speak({ text, label, small = true }: { text: string; label?: str
       setOn(false);
       return;
     }
-    const ok = speak(text, () => setOn(false));
+    const ok = speak(text, () => setOn(false), lang);
     if (ok) setOn(true);
     else toast('Nothing to read here.');
   };

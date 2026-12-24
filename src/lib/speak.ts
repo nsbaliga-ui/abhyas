@@ -1,15 +1,22 @@
 /**
- * Read Marathi aloud with the device's own text-to-speech voice (works offline once the voice is installed).
- * Android: Google "Speech Services" → Marathi. If no Marathi voice exists, a Hindi voice is used (same script).
+ * Read text aloud with the device's own text-to-speech voice (works offline once the voice is installed).
+ * Marathi: Android Google "Speech Services" → Marathi. If no Marathi voice exists, a Hindi voice is used (same script).
+ * English: an Indian English voice if there is one, otherwise any English voice. Maths is read as words.
  */
-let cached: SpeechSynthesisVoice | null | undefined;
+export type SpeakLang = 'mr' | 'en';
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (cached !== undefined && cached !== null) return cached;
+const cached: Partial<Record<SpeakLang, SpeechSynthesisVoice | null>> = {};
+
+function pickVoice(lang: SpeakLang): SpeechSynthesisVoice | null {
+  const hit = cached[lang];
+  if (hit) return hit;
   const voices = window.speechSynthesis?.getVoices() ?? [];
   const by = (re: RegExp) => voices.find((v) => re.test(v.lang.replace('_', '-')));
-  cached = by(/^mr(-|$)/i) ?? by(/^hi(-|$)/i) ?? null;
-  return cached;
+  const v = lang === 'mr'
+    ? by(/^mr(-|$)/i) ?? by(/^hi(-|$)/i) ?? null
+    : by(/^en-IN$/i) ?? by(/^en-GB$/i) ?? by(/^en-US$/i) ?? by(/^en(-|$)/i) ?? null;
+  cached[lang] = v;
+  return v;
 }
 
 export function canSpeak() {
@@ -17,7 +24,7 @@ export function canSpeak() {
 }
 
 export function hasMarathiVoice(): 'mr' | 'hi' | null {
-  const v = pickVoice();
+  const v = pickVoice('mr');
   if (!v) return null;
   return /^mr/i.test(v.lang) ? 'mr' : 'hi';
 }
@@ -35,21 +42,84 @@ export function speakable(text: string): string {
     .trim();
 }
 
-export function speak(text: string, onEnd?: () => void): boolean {
+/** Inside $…$: turn the maths notation into words a voice can read. */
+export function mathWords(m: string): string {
+  let s = m;
+  for (let i = 0; i < 4; i++) {
+    s = s
+      .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, ' $1 over $2 ')
+      .replace(/\\sqrt\{([^{}]*)\}/g, ' square root of $1 ')
+      .replace(/\\(?:text|mathrm|textbf|mathbf|operatorname)\{([^{}]*)\}/g, ' $1 ');
+  }
+  return s
+    .replace(/\^\{?\\circ\}?/g, ' degrees ')
+    .replace(/\^\{?2\}?/g, ' squared ')
+    .replace(/\^\{?3\}?/g, ' cubed ')
+    .replace(/\^\{([^{}]*)\}|\^(\S)/g, ' to the power $1$2 ')
+    .replace(/_\{([^{}]*)\}|_(\S)/g, ' $1$2 ')
+    .replace(/\\times|\\cdot/g, ' times ')
+    .replace(/\\div/g, ' divided by ')
+    .replace(/\\pm/g, ' plus or minus ')
+    .replace(/\\leq?\b/g, ' is less than or equal to ')
+    .replace(/\\geq?\b/g, ' is greater than or equal to ')
+    .replace(/\\neq?\b/g, ' is not equal to ')
+    .replace(/\\approx/g, ' is about ')
+    .replace(/\\pi/g, ' pi ')
+    .replace(/\\%/g, ' percent ')
+    .replace(/\\(?:left|right|,|;|!|quad|qquad)/g, ' ')
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .replace(/[{}]/g, ' ');
+}
+
+/** English text (with $maths$) → what the voice should say. */
+export function speakableEn(text: string): string {
+  return text
+    .replace(/\\\$/g, ' dollars ')
+    .replace(/\$([^$]*)\$/g, (_, m: string) => ` ${mathWords(m)} `)
+    .replace(/\*\*/g, '')
+    .replace(/^- /gm, '')
+    .replace(/₹\s?/g, ' rupees ')
+    .replace(/×/g, ' times ')
+    .replace(/÷/g, ' divided by ')
+    .replace(/√/g, ' square root of ')
+    .replace(/²/g, ' squared ')
+    .replace(/³/g, ' cubed ')
+    .replace(/≤/g, ' is less than or equal to ')
+    .replace(/≥/g, ' is greater than or equal to ')
+    .replace(/≠/g, ' is not equal to ')
+    .replace(/≈/g, ' is about ')
+    .replace(/π/g, ' pi ')
+    .replace(/°/g, ' degrees ')
+    .replace(/%/g, ' percent ')
+    .replace(/(^|[\s(=])[-−–](?=\s?\d)/g, '$1 minus ') // −3
+    .replace(/(\d|\))\s*[-−–]\s*(?=[\d(a-z])/gi, '$1 minus ') // 7 − 3
+    .replace(/[−–]/g, ' minus ')
+    .replace(/\+/g, ' plus ')
+    .replace(/=/g, ' equals ')
+    .replace(/</g, ' is less than ')
+    .replace(/>/g, ' is greater than ')
+    .replace(/(\d)\s*\/\s*(\d)/g, '$1 over $2')
+    .replace(/_{2,}|\.{3,}|…/g, ' blank ')
+    .replace(/[|•·]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function speak(text: string, onEnd?: () => void, lang: SpeakLang = 'mr'): boolean {
   if (!canSpeak()) return false;
-  const say = speakable(text);
+  const say = lang === 'mr' ? speakable(text) : speakableEn(text);
   if (!say) return false;
   const synth = window.speechSynthesis;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(say);
-  const v = pickVoice();
+  const v = pickVoice(lang);
   if (v) {
     u.voice = v;
     u.lang = v.lang;
   } else {
-    u.lang = 'mr-IN';
+    u.lang = lang === 'mr' ? 'mr-IN' : 'en-IN';
   }
-  u.rate = 0.85; // a little slower, for a learner
+  u.rate = lang === 'mr' ? 0.85 : 0.95; // a little slower, for a learner
   if (onEnd) {
     u.onend = onEnd;
     u.onerror = onEnd;
@@ -65,7 +135,7 @@ export function stopSpeaking() {
 // voices load asynchronously in Chrome
 if (canSpeak()) {
   window.speechSynthesis.onvoiceschanged = () => {
-    cached = undefined;
-    pickVoice();
+    delete cached.mr;
+    delete cached.en;
   };
 }

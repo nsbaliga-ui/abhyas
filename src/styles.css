@@ -418,3 +418,10 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 .months > span { text-align: left; font-weight: 700; padding-right: 6px; }
 .months i { height: 20px; border-radius: 4px; background: var(--surface-2); }
 @media (max-width: 480px) { .ltable { font-size: 0.9rem; } .ltable th, .ltable td { padding: 7px 6px; } }
+
+/* microphone button while listening */
+.btn.mic-on { background: var(--bad); color: #fff; border-color: var(--bad); animation: mic-pulse 1.2s ease-in-out infinite; }
+@keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--bad) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .btn.mic-on { animation: none; } }
+.ask-answer { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); }
+.ask-answer .label { color: var(--good); }

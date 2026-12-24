@@ -1,10 +1,11 @@
-import { ArrowRight, BarChart3, BookOpen, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap, Flag } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap, Flag, MessageCircleQuestion } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SUBJECTS, getUnit, unitHasContent, unitLabel } from '../content';
 import { today, useAppState } from '../lib/store';
 import { fmtDuration } from '../lib/util';
 import { openBirthday } from '../lib/birthday';
 import { BirthdayBanner } from '../components/Birthday';
+import { newAnswers } from '../components/Ask';
 
 function greeting() {
   const h = new Date().getHours();
@@ -102,6 +103,12 @@ export function Home() {
             <div className="icon" style={{ background: 'var(--good-soft)', color: 'var(--good)' }}><BarChart3 size={22} /></div>
             <div className="t">My progress</div>
             <div className="d">See how each topic is going</div>
+          </Link>
+          <Link to="/ask" className="tile">
+            <div className="icon"><MessageCircleQuestion size={22} /></div>
+            <div className="t">Ask a question</div>
+            <div className="d">Didn't understand something? Ask</div>
+            {newAnswers(s.reports) > 0 && <div className="chip ok" style={{ alignSelf: 'flex-start' }}>{newAnswers(s.reports)} new answer{newAnswers(s.reports) > 1 ? 's' : ''}</div>}
           </Link>
           <Link to="/report" className="tile">
             <div className="icon" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}><Flag size={22} /></div>

@@ -15,7 +15,7 @@ const REASONS: { key: string; en: string; mr: string }[] = [
   { key: 'other', en: 'Something else', mr: 'दुसरे काही' },
 ];
 
-interface Target {
+export interface Target {
   qid: string;
   topicId: string;
   text: string;

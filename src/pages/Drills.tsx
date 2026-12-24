@@ -1,4 +1,4 @@
-import { Trophy, Zap } from 'lucide-react';
+import { Mic, MicOff, Trophy, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DRILLS, type DrillQ } from '../content/drills';
@@ -8,6 +8,7 @@ import { update, useAppState } from '../lib/store';
 import { sounds } from '../lib/sound';
 import { Keypad, isTouch } from '../components/Keypad';
 import { TopBar } from '../components/ui';
+import { canListen, firstNumber, listenOnce } from '../lib/listen';
 
 const DURATION = 60_000;
 
@@ -46,6 +47,40 @@ export function DrillRun() {
   const [prevBest, setPrevBest] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const touch = isTouch();
+  // speaking answers: once the mic is on it keeps listening until the drill ends or she taps it off
+  const [mic, setMic] = useState(false);
+  const [heard, setHeard] = useState<string | null>(null);
+  const micOn = useRef(false);
+  const stopRec = useRef<() => void>(() => {});
+  const qRef = useRef<DrillQ | null>(null);
+  qRef.current = q;
+  const onWords = useRef<(alts: string[]) => void>(() => {});
+
+  const micOff = () => {
+    micOn.current = false;
+    setMic(false);
+    stopRec.current();
+  };
+  const listen = () => {
+    if (!micOn.current) return;
+    stopRec.current = listenOnce({
+      onWords: (alts) => onWords.current(alts),
+      onError: (e) => {
+        if (e === 'denied') { micOff(); setHeard('Please allow the microphone for this app, then tap 🎤 again.'); }
+        else if (e === 'offline') { micOff(); setHeard('Speaking needs internet. Use the number pad for now.'); }
+      },
+      onEnd: () => { if (micOn.current) setTimeout(listen, 120); },
+    });
+  };
+  const toggleMic = () => {
+    if (micOn.current) { micOff(); setHeard(null); return; }
+    micOn.current = true;
+    setMic(true);
+    setHeard('Listening… say the answer.');
+    listen();
+  };
+  useEffect(() => () => { micOn.current = false; stopRec.current(); }, []);
+  useEffect(() => { if (phase !== 'run' && micOn.current) micOff(); }, [phase]);
 
   useEffect(() => {
     if (phase !== 'run') return;
@@ -79,20 +114,30 @@ export function DrillRun() {
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
-  const submit = () => {
-    if (!q || !value.trim()) return;
-    if (checkTyped({ kind: 'number', value: q.answer, tolerance: 1e-6 }, value)) {
+  const submit = (given = value) => {
+    const q = qRef.current;
+    if (!q || !given.trim()) return;
+    if (checkTyped({ kind: 'number', value: q.answer, tolerance: 1e-6 }, given)) {
       sounds.correct();
       setScore((x) => x + 1);
       setFlash(null);
     } else {
       sounds.wrong();
-      setMisses((m) => [...m, { q, given: value }]);
+      setMisses((m) => [...m, { q, given }]);
       setFlash(`${q.text} = ${q.answer}`);
     }
     setValue('');
-    setQ(drill.make(rng.current));
-    inputRef.current?.focus();
+    const next = drill.make(rng.current);
+    qRef.current = next;
+    setQ(next);
+    if (!micOn.current) inputRef.current?.focus();
+  };
+  onWords.current = (alts) => {
+    if (phase !== 'run') return;
+    const n = firstNumber(alts);
+    if (n === null) { setHeard(`Heard "${alts[0]}". Say just the number.`); return; }
+    setHeard(`You said ${n}`);
+    submit(String(n));
   };
 
   const left = Math.max(0, endAt - now);
@@ -104,6 +149,7 @@ export function DrillRun() {
         <div className="card center" style={{ padding: 28 }}>
           <Zap size={44} color="var(--good)" />
           <p>{drill.description}. Type each answer and press <strong>Enter</strong> (or ✓).</p>
+          {canListen() && <p className="small muted">Or speak: after Start, tap <Mic size={14} style={{ verticalAlign: -2 }} /> once and just say each answer. It needs internet.</p>}
           {s.drills[drill.id] && <p className="muted">Your best: <strong>{s.drills[drill.id].best}</strong></p>}
           <button className="btn primary big" onClick={start}>Start</button>
         </div>
@@ -120,8 +166,14 @@ export function DrillRun() {
           <div className="answer-row" style={{ justifyContent: 'center' }}>
             <input ref={inputRef} type="text" inputMode={touch ? 'none' : 'decimal'} value={value} autoComplete="off" style={{ textAlign: 'center', fontSize: '1.6rem' }}
               onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
-            <button className="btn primary big" onClick={submit}>✓</button>
+            <button className="btn primary big" onClick={() => submit()}>✓</button>
+            {canListen() && (
+              <button type="button" className={`btn big ${mic ? 'mic-on' : ''}`} onClick={toggleMic} aria-label={mic ? 'Stop speaking answers' : 'Speak answers'} title={mic ? 'Stop listening' : 'Speak your answers'}>
+                {mic ? <MicOff size={22} /> : <Mic size={22} />}
+              </button>
+            )}
           </div>
+          {heard && <p className="center small muted" style={{ margin: '4px 0 0' }}>{heard}</p>}
           {flash && <p className="center small" style={{ color: 'var(--bad)' }}>Oops: {flash}</p>}
           {touch && (
             <div style={{ display: 'flex', justifyContent: 'center' }}>

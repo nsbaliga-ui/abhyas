@@ -10,6 +10,7 @@ import { copyText, helpPrompt } from '../lib/util';
 import { Rich } from './Rich';
 import { QuestionView } from './QuestionView';
 import { useToast } from './ui';
+import { Speak, speakLangFor } from './Speak';
 
 /** A different question of the same kind, with its worked solution. */
 export function similarExample(q: Question, custom: Question[]): Question | null {
@@ -77,6 +78,7 @@ export function HelpPanel({ q, answerSoFar, hintsSeen, hasLesson, onLesson, onCl
         <div className="tutor-head">
           <HelpCircle size={22} color="var(--primary)" />
           <strong style={{ flex: 1 }}>What is this question asking?</strong>
+          {speakLangFor(q.topicId) === 'en' && <Speak lang="en" text={[ex.context, `You are given: ${ex.given}`, `You must find: ${ex.find}`, ex.start ? `How to start: ${ex.start}` : ''].filter(Boolean).join('. ')} />}
           <button className="btn small ghost" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
 

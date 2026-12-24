@@ -2,6 +2,7 @@ import { ChevronLeft, Lightbulb } from 'lucide-react';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Rich } from './Rich';
+import { Speak } from './Speak';
 
 export function TopBar({ title, crumb, back, right }: { title: string; crumb?: string; back?: string | true; right?: ReactNode }) {
   const nav = useNavigate();
@@ -62,10 +63,10 @@ export function Hints({ hints, shown }: { hints: string[]; shown: number }) {
   );
 }
 
-export function Solution({ steps, answer }: { steps: string[]; answer?: string }) {
+export function Solution({ steps, answer, speakEn }: { steps: string[]; answer?: string; speakEn?: boolean }) {
   return (
     <div className="solution">
-      <strong>Worked solution</strong>
+      <div className="prompt-row"><strong style={{ flex: 1 }}>Worked solution</strong>{speakEn && <Speak lang="en" text={[...steps, answer ? `Answer: ${answer}` : ''].join('. ')} />}</div>
       <ol>
         {steps.map((s, i) => (
           <li key={i}><Rich inline text={s} /></li>

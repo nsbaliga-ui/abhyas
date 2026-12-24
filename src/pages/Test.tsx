@@ -13,6 +13,7 @@ import { Scratchpad } from '../components/Scratchpad';
 import { Modal, Seg, Solution, Switch, TopBar } from '../components/ui';
 import { Rich } from '../components/Rich';
 import { ReportButton, questionTarget } from '../components/Report';
+import { speakLangFor } from '../components/Speak';
 
 interface Running {
   title: string;
@@ -323,7 +324,7 @@ function ReviewItem({ n, q, r, ok }: { n: number; q: Question; r: Response; ok: 
       {open && (
         <div style={{ marginTop: 10 }}>
           <QuestionView q={q} response={r} onChange={() => {}} locked mark={ok ? 'right' : 'wrong'} revealCorrect />
-          <Solution steps={q.solution} answer={answerText(q)} />
+          <Solution steps={q.solution} answer={answerText(q)} speakEn={speakLangFor(q.topicId) === 'en'} />
           <div className="actions" style={{ marginTop: 8 }}><ReportButton target={questionTarget(q, 'test')} label="Report a mistake" /></div>
         </div>
       )}

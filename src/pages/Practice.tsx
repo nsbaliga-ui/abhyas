@@ -4,8 +4,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
 import { bankQuestion, getTopic, getUnit, lessonFor, unitLabel } from '../content';
 import { answerText, isAnswered, isCorrect, isMarathi, matchRightCount, responseText } from '../lib/check';
-import { Speak } from '../components/Speak';
+import { Speak, speakLangFor } from '../components/Speak';
 import { ReportButton, questionTarget } from '../components/Report';
+import { AskButton } from '../components/Ask';
 import { Rich } from '../components/Rich';
 import { nextQuestion, arTopicIds, type Scope } from '../lib/picker';
 import { getState, recordAttempt, update, useAppState, type Mode } from '../lib/store';
@@ -293,6 +294,7 @@ export function Practice() {
               {q.source === 'custom' && <span className="chip ok">My question</span>}
               <span className="spacer" />
               <button className="btn small ghost" onClick={copyQuestion} title="Copy this question" aria-label="Copy this question"><Copy size={16} /> Copy</button>
+              <AskButton key={`ask${q.id}`} target={questionTarget(q, 'practice')} />
               <ReportButton key={q.id} target={questionTarget(q, 'practice')} />
               {q.type === 'ar' && (
                 <button className="btn small ghost" onClick={() => setArHelp(true)}><HelpCircle size={16} /> How to solve A&R</button>
@@ -341,7 +343,7 @@ export function Practice() {
                 {q.modelEn && <Rich className="lang-en" text={q.modelEn} />}
               </div>
             )}
-            {showSol && (q.type !== 'write' || q.solution.length > 0) && <Solution steps={q.solution} answer={q.type === 'write' ? undefined : answerText(q)} />}
+            {showSol && (q.type !== 'write' || q.solution.length > 0) && <Solution steps={q.solution} answer={q.type === 'write' ? undefined : answerText(q)} speakEn={speakLangFor(q.topicId) === 'en'} />}
 
             <div className="actions">
               {status === 'answering' ? (
@@ -399,7 +401,7 @@ export function Practice() {
             <BookOpen size={20} color="var(--primary)" />
             <strong style={{ flex: 1 }}>Lesson: {topic ? `${topic.topic.code} ${topic.topic.title}` : ''}</strong>
           </div>
-          {lesson.map((b, i) => <Block key={i} b={b} />)}
+          {lesson.map((b, i) => <Block key={i} b={b} en={topic?.unit.subject === 'maths'} />)}
           <div className="actions" style={{ justifyContent: 'center' }}>
             <button className="btn primary big" onClick={() => setLessonOpen(false)}>Back to my question</button>
           </div>

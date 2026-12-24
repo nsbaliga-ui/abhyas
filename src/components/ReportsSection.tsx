@@ -6,7 +6,7 @@ import { useToast } from './ui';
 
 /** Settings: the mistakes she reported, for a parent to check. */
 export function ReportsSection() {
-  const { reports } = useAppState();
+  const reports = useAppState().reports.filter((r) => r.where !== 'question'); // her questions have their own page
   const toast = useToast();
   const copyAll = async () => {
     const ok = await copyText(`Mistakes reported in Abhyas (please check each one):\n\n${reportsText(reports)}`);

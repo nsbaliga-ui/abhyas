@@ -19,6 +19,7 @@ import { Progress } from './pages/Progress';
 import { MyQuestions, QuestionEditor } from './pages/MyQuestions';
 import { SettingsPage } from './pages/Settings';
 import { ReportProblem } from './pages/ReportProblem';
+import { AskPage } from './pages/Ask';
 
 const NAV = [
   { to: '/', label: 'Home', icon: House, bottom: true },
@@ -145,6 +146,7 @@ export function App() {
             <Route path="/my-questions/:qid" element={<QuestionEditor />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/report" element={<ReportProblem />} />
+            <Route path="/ask" element={<AskPage />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </div>

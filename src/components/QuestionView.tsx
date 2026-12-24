@@ -1,9 +1,11 @@
-import { Keyboard, Calculator } from 'lucide-react';
+import { Keyboard, Calculator, Mic } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Question, Response } from '../types';
 import { AR_OPTIONS, isMarathi, parseMatch } from '../lib/check';
 import { makeRng } from '../lib/rng';
-import { Speak } from './Speak';
+import { Speak, speakLangFor } from './Speak';
+import { canListen, listenOnce, spokenNumber, spokenNumbers } from '../lib/listen';
+import { useToast } from './ui';
 import { optionOrder } from '../lib/order';
 import { Rich } from './Rich';
 import { Keypad, isTouch } from './Keypad';
@@ -26,6 +28,7 @@ const LETTERS = 'ABCDEFGH';
 
 export function QuestionView({ q, response, onChange, onSubmit, locked, mark, revealCorrect, eliminated = [], shakeKey }: QuestionViewProps) {
   const order = useMemo(() => optionOrder(q), [q]);
+  const sayLang = speakLangFor(q.topicId);
   const [shake, setShake] = useState(false);
   useEffect(() => {
     if (!shakeKey) return;
@@ -55,7 +58,8 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
       ) : (
         <div className="prompt-row">
           <Rich className="prompt" text={q.prompt} />
-          {isMarathi(q) && <Speak text={q.prompt} />}
+          {sayLang === 'mr' && <Speak text={q.prompt} />}
+          {sayLang === 'en' && <Speak lang="en" text={[q.prompt, ...(q.type === 'mcq' ? order.map((oi, pos) => `${LETTERS[pos]}: ${q.options[oi]}`) : [])].join('. ')} />}
         </div>
       )}
 
@@ -126,6 +130,38 @@ function TypedAnswer({ q, value, onChange, onSubmit, locked, mark }: {
     if (!touch && !locked) ref.current?.focus();
   }, [q.id, touch, locked]);
 
+  // say the answer instead of typing it (English subjects only; fills the box, she still presses Check)
+  const toast = useToast();
+  const voice = canListen() && !isMarathi(q) && q.answer.kind !== 'expr';
+  const [listening, setListening] = useState(false);
+  const stop = useRef<() => void>(() => {});
+  useEffect(() => () => stop.current(), [q.id]);
+  const talk = () => {
+    if (listening) { stop.current(); return; }
+    setListening(true);
+    stop.current = listenOnce({
+      onWords: (alts) => {
+        const kind = q.answer.kind;
+        if (kind === 'number') {
+          for (const a of alts) { const n = spokenNumber(a); if (n !== null) { onChange(String(n)); return; } }
+          toast(`Heard "${alts[0]}" — say just the number.`);
+        } else if (kind === 'numbers') {
+          const ns = spokenNumbers(alts[0]);
+          if (ns.length) onChange(ns.join(', '));
+          else toast(`Heard "${alts[0]}" — say the numbers.`);
+        } else {
+          onChange(alts[0]);
+        }
+      },
+      onError: (e) => {
+        if (e === 'denied') toast('Please allow the microphone for this app.');
+        else if (e === 'offline') toast('Speaking needs internet — please type it.');
+        else if (e === 'nothing') toast('Didn’t hear anything — tap 🎤 and speak.');
+      },
+      onEnd: () => setListening(false),
+    });
+  };
+
   const placeholder =
     q.answer.kind === 'numbers' ? 'e.g. 5, 8, 11, 14'
     : q.answer.kind === 'expr' ? `e.g. 3${q.answer.variable} + 2`
@@ -163,6 +199,11 @@ function TypedAnswer({ q, value, onChange, onSubmit, locked, mark }: {
         {!locked && (
           <button type="button" className="btn ghost icon-only" onClick={() => setPad(!pad)} title={pad ? 'Use keyboard' : 'Show keypad'} aria-label={pad ? 'Use keyboard' : 'Show keypad'}>
             {pad ? <Keyboard size={20} /> : <Calculator size={20} />}
+          </button>
+        )}
+        {!locked && voice && (
+          <button type="button" className={`btn ghost icon-only ${listening ? 'mic-on' : ''}`} onClick={talk} title="Say your answer" aria-label={listening ? 'Stop listening' : 'Say your answer'}>
+            <Mic size={20} />
           </button>
         )}
       </div>
