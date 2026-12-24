@@ -7,12 +7,14 @@ import { getState, update, type AppState } from '../lib/store';
 import { TopBar, useToast } from '../components/ui';
 import { sendReports, sendsReports } from '../lib/reportSync';
 import { shareText } from '../components/Report';
+import { heardLog } from '../lib/listen';
 
 const PROBLEMS = [
   'My mistakes are counted wrong',
   'My score or "right first time" is wrong',
   'A mistake did not go away after I fixed it',
   'A question or answer is wrong',
+  'The microphone does not hear me or gets my answer wrong',
   'The app is stuck or not working',
   'Something else',
 ];
@@ -36,6 +38,8 @@ export function diagnostics(s: AppState): string {
     const t = getTopic(a.topicId);
     lines.push(`  ${fmt(a.t)} · ${a.mode} · ${a.ok ? 'right first time' : 'not first time'}${a.hints ? ` · ${a.hints} hint(s)` : ''} · ${s.mistakes[a.qid] ? 'IN notebook' : 'not in notebook'} · ${t ? t.topic.code : a.topicId} · ${a.qid}`);
   }
+  const heard = heardLog();
+  if (heard.length) lines.push(`Microphone, last ${heard.length} (newest last):`, ...heard.map((h) => `  ${h}`));
   return lines.join('\n');
 }
 

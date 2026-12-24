@@ -23,3 +23,14 @@ describe('maths read aloud', () => {
     expect(speakableEn('25% of ₹80')).toBe('25 percent of rupees 80');
   });
 });
+
+describe('mishearing', () => {
+  it.each([
+    ['9 times 6 is 54', 54], ['nine times six equals fifty four', 54], ['then', 10], ['sex', 6], ['for tea two', 42], ['the answer is 7', 7],
+  ])('%s → %s', (said, n) => expect(spokenNumber(said)).toBe(n));
+  it('prefers the guess that is the expected answer', () => {
+    expect(firstNumber(['fourteen', 'forty'], 40)).toBe(40);
+    expect(firstNumber(['fourteen', 'forty'], 41)).toBe(14);
+    expect(firstNumber(['hello'], 3)).toBeNull();
+  });
+});

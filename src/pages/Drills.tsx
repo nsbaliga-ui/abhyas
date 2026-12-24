@@ -8,7 +8,7 @@ import { update, useAppState } from '../lib/store';
 import { sounds } from '../lib/sound';
 import { Keypad, isTouch } from '../components/Keypad';
 import { TopBar } from '../components/ui';
-import { canListen, firstNumber, listenOnce } from '../lib/listen';
+import { canListen, firstNumber, listenOnce, logHeard } from '../lib/listen';
 
 const DURATION = 60_000;
 
@@ -51,6 +51,7 @@ export function DrillRun() {
   const [mic, setMic] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
   const micOn = useRef(false);
+  const fails = useRef(0);
   const stopRec = useRef<() => void>(() => {});
   const qRef = useRef<DrillQ | null>(null);
   qRef.current = q;
@@ -68,13 +69,15 @@ export function DrillRun() {
       onError: (e) => {
         if (e === 'denied') { micOff(); setHeard('Please allow the microphone for this app, then tap 🎤 again.'); }
         else if (e === 'offline') { micOff(); setHeard('Speaking needs internet. Use the number pad for now.'); }
+        else if (e === 'other' && ++fails.current >= 3) { micOff(); setHeard('The microphone is not working right now. Use the number pad.'); }
       },
-      onEnd: () => { if (micOn.current) setTimeout(listen, 120); },
+      onEnd: () => { if (micOn.current) setTimeout(listen, 50); },
     });
   };
   const toggleMic = () => {
     if (micOn.current) { micOff(); setHeard(null); return; }
     micOn.current = true;
+    fails.current = 0;
     setMic(true);
     setHeard('Listening… say the answer.');
     listen();
@@ -118,11 +121,11 @@ export function DrillRun() {
     const q = qRef.current;
     if (!q || !given.trim()) return;
     if (checkTyped({ kind: 'number', value: q.answer, tolerance: 1e-6 }, given)) {
-      sounds.correct();
+      if (!micOn.current) sounds.correct();
       setScore((x) => x + 1);
       setFlash(null);
     } else {
-      sounds.wrong();
+      if (!micOn.current) sounds.wrong();
       setMisses((m) => [...m, { q, given }]);
       setFlash(`${q.text} = ${q.answer}`);
     }
@@ -134,7 +137,9 @@ export function DrillRun() {
   };
   onWords.current = (alts) => {
     if (phase !== 'run') return;
-    const n = firstNumber(alts);
+    fails.current = 0;
+    const n = firstNumber(alts, qRef.current?.answer);
+    logHeard(`drill ${qRef.current?.text} · heard "${alts.slice(0, 3).join('" / "')}" → ${n ?? '?'}`);
     if (n === null) { setHeard(`Heard "${alts[0]}". Say just the number.`); return; }
     setHeard(`You said ${n}`);
     submit(String(n));

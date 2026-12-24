@@ -4,7 +4,7 @@ import type { Question, Response } from '../types';
 import { AR_OPTIONS, isMarathi, parseMatch } from '../lib/check';
 import { makeRng } from '../lib/rng';
 import { Speak, speakLangFor } from './Speak';
-import { canListen, listenOnce, spokenNumber, spokenNumbers } from '../lib/listen';
+import { canListen, firstNumber, listenOnce, logHeard, spokenNumbers } from '../lib/listen';
 import { useToast } from './ui';
 import { optionOrder } from '../lib/order';
 import { Rich } from './Rich';
@@ -142,9 +142,11 @@ function TypedAnswer({ q, value, onChange, onSubmit, locked, mark }: {
     stop.current = listenOnce({
       onWords: (alts) => {
         const kind = q.answer.kind;
-        if (kind === 'number') {
-          for (const a of alts) { const n = spokenNumber(a); if (n !== null) { onChange(String(n)); return; } }
-          toast(`Heard "${alts[0]}" — say just the number.`);
+        logHeard(`${q.id} · heard "${alts.slice(0, 3).join('" / "')}"`);
+        if (q.answer.kind === 'number') {
+          const n = firstNumber(alts, q.answer.value);
+          if (n !== null) onChange(String(n));
+          else toast(`Heard "${alts[0]}" — say just the number.`);
         } else if (kind === 'numbers') {
           const ns = spokenNumbers(alts[0]);
           if (ns.length) onChange(ns.join(', '));

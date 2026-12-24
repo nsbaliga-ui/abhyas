@@ -41,6 +41,7 @@ export function listenOnce(opts: {
   };
   rec.onerror = (e: any) => {
     const code = String(e?.error ?? '');
+    if (code !== 'no-speech' && code !== 'aborted') logHeard(`error: ${code || 'unknown'}`);
     opts.onError?.(
       code === 'not-allowed' || code === 'service-not-allowed' ? 'denied'
       : code === 'network' ? 'offline'
@@ -66,17 +67,23 @@ export function listenOnce(opts: {
 }
 
 const UNITS: Record<string, number> = {
-  zero: 0, nought: 0, oh: 0, o: 0, one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, tree: 3, four: 4, for: 4, fore: 4,
-  five: 5, six: 6, seven: 7, eight: 8, ate: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+  zero: 0, nought: 0, oh: 0, o: 0, one: 1, won: 1, wan: 1, two: 2, to: 2, too: 2, tu: 2, three: 3, tree: 3, free: 3,
+  four: 4, for: 4, fore: 4, five: 5, six: 6, sex: 6, sicks: 6, sax: 6, seven: 7, eight: 8, ate: 8, nine: 9, nein: 9,
+  ten: 10, then: 10, tin: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
   fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
 };
-const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const TENS: Record<string, number> = { twenty: 20, twenny: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 
 const digitOf = (w: string): number | null => (/^\d$/.test(w) ? Number(w) : w in UNITS && UNITS[w] < 10 ? UNITS[w] : null);
 
 /** "forty two", "minus 7", "3.5", "three point five", "point eight five", "1,250" → number (or null). */
 export function spokenNumber(said: string): number | null {
-  let s = said.toLowerCase()
+  let s = said.toLowerCase();
+  // "9 times 6 is 54": keep only what comes after the last "is" / "equals"
+  const tail = s.match(/.*\b(?:is|equals|equal to|makes|=)\s+(.+)$/);
+  if (tail && /\d|[a-z]/.test(s.slice(0, s.length - tail[1].length).replace(/\b(the answer|answer|it|is|equals|equal to|makes)\b/g, '').replace(/[\s=]/g, ''))) s = tail[1];
+  s = s
+    .replace(/\bfor tea\b/g, 'forty').replace(/\bfif tea\b/g, 'fifty').replace(/\bsix tea\b/g, 'sixty')
     .replace(/[−–]/g, '-')
     .replace(/(\d),(?=\d{3}\b)/g, '$1')
     .replace(/\b(the answer is|answer is|answer|it is|it's|is|equals|equal to|equal|is equal to|=)\b/g, ' ')
@@ -138,14 +145,29 @@ export function spokenNumber(said: string): number | null {
   return Number.isFinite(n) ? sign * n : null;
 }
 
-/** First reading that is a number. */
-export const firstNumber = (alts: string[]) => {
-  for (const a of alts) {
-    const n = spokenNumber(a);
-    if (n !== null) return n;
-  }
-  return null;
+/**
+ * The number she said. The voice typing gives several guesses; if one of them is the expected answer, that one is
+ * taken (the guesses are all of the same sound, so this only fixes mishearing). Otherwise the first guess that is a number.
+ */
+export const firstNumber = (alts: string[], expected?: number) => {
+  const ns = alts.map(spokenNumber);
+  if (expected !== undefined && ns.some((n) => n !== null && Math.abs(n - expected) < 1e-9)) return expected;
+  return ns.find((n) => n !== null) ?? null;
 };
+
+/** The last few things the microphone heard, kept on this device and added to "Report a problem" so mishearing can be traced. */
+const LOG_KEY = 'abhyas:voice-log';
+export function logHeard(entry: string) {
+  try {
+    const list: string[] = JSON.parse(localStorage.getItem(LOG_KEY) ?? '[]');
+    const t = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    list.push(`${t} · ${entry.slice(0, 160)}`);
+    localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(-12)));
+  } catch { /* storage blocked: no log */ }
+}
+export function heardLog(): string[] {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY) ?? '[]'); } catch { return []; }
+}
 
 /** All the numbers in what was said, for answers like "5, 8, 11, 14". */
 export function spokenNumbers(said: string): number[] {
