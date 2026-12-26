@@ -1,6 +1,7 @@
 import type { Card, Generator, LessonBlock, Question } from '../../types';
 import { inTopic, mcq, tf } from '../helpers';
 import { match, matchDraft, mcq4, pickSome } from './kit';
+import { cards2, generators2, lessons2 } from './grammar2';
 
 // व्याकरण — grammar for the Class 7 3rd-language paper (भाग ब: 20 one-mark questions).
 // Word banks below are hand-checked; question recipes pick from them.
@@ -59,11 +60,17 @@ export const VIRU: [string, string, string][] = [
   ['जय', 'पराजय', 'victory / defeat'], ['मित्र', 'शत्रू', 'friend / enemy'], ['जन्म', 'मृत्यू', 'birth / death'],
   ['सुरुवात', 'शेवट', 'beginning / end'], ['हसणे', 'रडणे', 'laugh / cry'], ['उपयोगी', 'निरुपयोगी', 'useful / useless'],
   ['स्वदेश', 'परदेश', 'own country / foreign country'], ['आठवणे', 'विसरणे', 'remember / forget'], ['सकाळ', 'संध्याकाळ', 'morning / evening'],
+  // school sheet and lessons 8–10
+  ['स्त्री', 'पुरुष', 'woman / man'], ['गृहस्थ', 'गृहिणी', 'householder (man) / housewife'], ['बंधू', 'भगिनी', 'brother / sister'],
+  ['सोय', 'गैरसोय', 'convenience / inconvenience'], ['निश्चय', 'अनिश्चय', 'firm decision / indecision'], ['हजर', 'गैरहजर', 'present / absent'],
+  ['सनाथ', 'अनाथ', 'with parents / orphan'], ['आवश्यक', 'अनावश्यक', 'needed / not needed'], ['सजीव', 'निर्जीव', 'living / non-living'],
+  ['पूर्ण', 'अपूर्ण', 'complete / incomplete'], ['कृतज्ञ', 'कृतघ्न', 'grateful / ungrateful'], ['प्रामाणिक', 'अप्रामाणिक', 'honest / dishonest'],
+  ['स्तुती', 'निंदा', 'praise / blame'], ['सुरक्षित', 'असुरक्षित', 'safe / unsafe'],
 ];
 
-/** [word, same meaning, English] — every row has a different meaning */
-export const SAMA: [string, string, string][] = [
-  ['घर', 'सदन', 'house'], ['पाणी', 'जल', 'water'], ['आई', 'माता', 'mother'], ['वडील', 'पिता', 'father'],
+/** [word, same meaning (the school's answer), English, other accepted words] — every row has a different meaning */
+export const SAMA: [string, string, string, string[]?][] = [
+  ['घर', 'गृह', 'house', ['सदन', 'निवास', 'निकेतन']], ['पाणी', 'जल', 'water'], ['आई', 'माता', 'mother'], ['वडील', 'पिता', 'father'],
   ['डोळा', 'नयन', 'eye'], ['गोष्ट', 'कथा', 'story'], ['बक्षीस', 'पारितोषिक', 'prize'], ['यश', 'विजय', 'success / victory'],
   ['मदत', 'साहाय्य', 'help'], ['आवड', 'रस', 'liking, interest'], ['आश्चर्य', 'नवल', 'surprise'], ['आनंद', 'हर्ष', 'joy'],
   ['सूर्य', 'रवी', 'sun'], ['चंद्र', 'शशी', 'moon'], ['फूल', 'सुमन', 'flower'], ['झाड', 'वृक्ष', 'tree'],
@@ -71,8 +78,20 @@ export const SAMA: [string, string, string][] = [
   ['पक्षी', 'पाखरू', 'bird'], ['जंगल', 'वन', 'forest'], ['मित्र', 'सखा', 'friend'], ['शरीर', 'देह', 'body'],
   ['डोके', 'मस्तक', 'head'], ['भाषण', 'व्याख्यान', 'speech, lecture'], ['ख्याती', 'प्रसिद्धी', 'fame'], ['अनुवाद', 'भाषांतर', 'translation'],
   ['लक्ष', 'ध्यान', 'attention'], ['हळवे', 'कोमल', 'soft, gentle'], ['समुद्र', 'सागर', 'sea'], ['रस्ता', 'मार्ग', 'road, path'],
-  ['शाळा', 'विद्यालय', 'school'], ['पुस्तक', 'ग्रंथ', 'book'], ['कष्ट', 'मेहनत', 'hard work'], ['रात्र', 'निशा', 'night'],
+  ['शाळा', 'विद्यालय', 'school'], ['पुस्तक', 'ग्रंथ', 'book'], ['श्रम', 'कष्ट', 'hard work, labour', ['मेहनत']], ['रात्र', 'निशा', 'night'],
+  // school sheet and lessons 8–10
+  ['महिला', 'स्त्री', 'woman'], ['गृहस्थ', 'पुरुष', 'gentleman, man'], ['गाय', 'गौ', 'cow'], ['आयुष्य', 'जीवन', 'life'],
+  ['अंध', 'आंधळा', 'blind'], ['पती', 'नवरा', 'husband', ['वर']], ['विद्वान', 'पंडित', 'learned person', ['पंडिता']],
+  ['पुस्तकालय', 'वाचनालय', 'library', ['ग्रंथालय']], ['कौतुक', 'प्रशंसा', 'praise'], ['गाणे', 'गीत', 'song'],
+  ['कन्या', 'पुत्री', 'daughter', ['मुलगी']], ['दवाखाना', 'रुग्णालय', 'hospital', ['इस्पितळ']], ['विवाह', 'लग्न', 'wedding'],
+  ['मायबोली', 'मातृभाषा', 'mother tongue'], ['निधन', 'मृत्यू', 'death'], ['अट', 'शर्त', 'condition'],
+  ['उत्सुकता', 'उत्कंठा', 'eagerness, curiosity'], ['प्रोत्साहन', 'उत्तेजन', 'encouragement', ['प्रेरणा']], ['मौखिक', 'तोंडी', 'oral, spoken'],
+  ['लळा', 'माया', 'fondness'], ['अवतीभवती', 'आजूबाजूला', 'all around'], ['सभा', 'मेळावा', 'meeting'],
 ];
+/** All the words in a समानार्थी row. Two rows "clash" if they share a word — then one must not be a wrong option for the other. */
+const samaWords = (x: (typeof SAMA)[number]) => [x[0], x[1], ...(x[3] ?? [])];
+const samaClash = (a: (typeof SAMA)[number], b: (typeof SAMA)[number]) => samaWords(a).some((w) => samaWords(b).includes(w));
+const samaAlso = (x: (typeof SAMA)[number]) => (x[3]?.length ? ` (${x[3].join(', ')} हेही चालतात)` : '');
 
 /** [name, symbol, when to use (English)] */
 export const VIRAM: [string, string, string][] = [
@@ -173,6 +192,11 @@ export const VAK: [string, string, string][] = [
   ['डोळे भरून येणे', 'रडू येणे', 'to have tears in your eyes'], ['अंगाचा तिळपापड होणे', 'खूप राग येणे', 'to be very angry'],
   ['हिरमुसले होणे', 'नाराज होणे', 'to feel let down'], ['गट्टी जमणे', 'मैत्री होणे', 'to become friends'],
   ['डोळ्यांचे पारणे फिटणे', 'पाहून खूप समाधान होणे', 'a feast for the eyes'],
+  // school sheet
+  ['प्रोत्साहन देणे', 'प्रेरणा देणे', 'to encourage'], ['प्रबोधन करणे', 'उपदेश देणे', 'to teach people good ideas'],
+  ['शिफारस करणे', 'वशिला लावणे', 'to recommend'], ['आमूलाग्र बदल होणे', 'मुळापासून बदल होणे', 'to change completely'],
+  ['वंचित ठेवणे', 'दूर ठेवणे', 'to keep someone deprived'], ['उत्कंठा लागणे', 'उत्सुकता लागणे', 'to be eager to know'],
+  ['कंबर कसणे', 'जिद्दीने तयार होणे', 'to get ready with determination'], ['खूणगाठ बांधणे', 'पक्का निश्चय करणे', 'to make a firm decision'],
 ];
 
 // ---------- question recipes ----------
@@ -271,13 +295,14 @@ export const generators: Generator[] = [
     const row = r.pick(SAMA);
     const flip = r.next() < 0.3;
     const [w, a] = flip ? [row[1], row[0]] : [row[0], row[1]];
-    const wrong = pickSome(r, others(SAMA, row), 3).map((x) => (flip ? x[0] : x[1]));
+    const wrong = pickSome(r, SAMA, 3, (x) => !samaClash(x, row)).map((x) => (flip ? x[0] : x[1]));
     return mcq4(`"${w}" या शब्दाचा समानार्थी शब्द कोणता?`, a, wrong,
       ['समानार्थी = the SAME meaning.', `${w} means: ${row[2]}.`],
-      [`${w} = **${a}**`, `Both mean: ${row[2]}`]);
+      [`${w} = **${a}**${flip ? '' : samaAlso(row)}`, `Both mean: ${row[2]}`]);
   }),
   G('mrg-sama-match', 'mr7-gr-sama', 2, (r) => {
-    const rows = pickSome(r, SAMA, 4);
+    const rows: (typeof SAMA)[number][] = [];
+    for (const x of r.shuffle(SAMA)) if (rows.length < 4 && !rows.some((y) => samaClash(x, y))) rows.push(x);
     return matchDraft('समानार्थी शब्दांच्या जोड्या जुळवा.', rows.map((x) => [x[0], x[1]] as [string, string]),
       ['समानार्थी = same meaning.'], rows.map((x) => `${x[0]} = ${x[1]} (${x[2]})`));
   }),
@@ -367,6 +392,7 @@ export const generators: Generator[] = [
     return matchDraft('वाक्प्रचार आणि अर्थ यांच्या जोड्या जुळवा.', rows.map((x) => [x[0], x[1]] as [string, string]),
       ['Do the ones you know first.'], rows.map((x) => `${x[0]} – ${x[1]} (${x[2]})`), 'वाक्प्रचार', 'अर्थ');
   }),
+  ...generators2,
 ];
 
 // ---------- lessons ----------
@@ -374,6 +400,7 @@ export const generators: Generator[] = [
 const ex = (title: string, problem: string, steps: string[]): LessonBlock => ({ type: 'example', title, problem, steps });
 
 export const lessons: Record<string, LessonBlock[]> = {
+  ...lessons2,
   'mr7-gr-ling': [
     { type: 'bi', title: 'लिंग म्हणजे काय? — What is gender?', mr: 'मराठीत नामाचे **तीन लिंग** असतात: **पुल्लिंग** (तो), **स्त्रीलिंग** (ती) आणि **नपुंसकलिंग** (ते).', en: 'Every Marathi noun has a **gender**: masculine (**तो**), feminine (**ती**) or neuter (**ते**). Even things like a chair or a river have a gender.' },
     { type: 'tip', text: '**The तो / ती / ते test:** say the word after तो, ती and ते. The one that sounds right tells you the gender.\n- तो **दिवस**, तो **रस्ता** → पुल्लिंग\n- ती **नदी**, ती **शाळा** → स्त्रीलिंग\n- ते **घर**, ते **पुस्तक** → नपुंसकलिंग' },
@@ -394,7 +421,8 @@ export const lessons: Record<string, LessonBlock[]> = {
   ],
   'mr7-gr-sama': [
     { type: 'bi', title: 'समानार्थी शब्द — Same meaning', mr: 'ज्या शब्दांचा **अर्थ सारखा** असतो, त्यांना समानार्थी शब्द म्हणतात. उदा., घर = सदन.', en: 'Words that mean **the same thing**: घर = सदन (house). Knowing them helps you understand harder words in passages.' },
-    { type: 'vocab', title: 'समानार्थी जोड्या', words: SAMA.map(([a, b, en]) => ({ mr: `${a} = ${b}`, en })) },
+    { type: 'vocab', title: 'समानार्थी जोड्या', words: SAMA.map(([a, b, en, also]) => ({ mr: also?.length ? `${a} = ${b}, ${also.join(', ')}` : `${a} = ${b}`, en })) },
+    { type: 'tip', text: 'When a word has more than one समानार्थी शब्द, **write the first one** (your school’s answer). उदा., घर = **गृह**, पुस्तकालय = **वाचनालय**, कन्या = **पुत्री**, दवाखाना = **रुग्णालय**.' },
   ],
   'mr7-gr-viram': [
     { type: 'bi', title: 'विरामचिन्हे — Punctuation marks', mr: 'लिहिताना कुठे थांबायचे, प्रश्न आहे की भावना आहे, हे दाखवणारी चिन्हे म्हणजे **विरामचिन्हे**.', en: 'Punctuation marks show where to pause, and whether a sentence is a statement, a question or a feeling.' },
@@ -417,6 +445,7 @@ export const lessons: Record<string, LessonBlock[]> = {
   'mr7-gr-vak': [
     { type: 'bi', title: 'वाक्प्रचार — Phrases', mr: 'काही शब्दसमूहांचा अर्थ शब्दशः न घेता **वेगळा** घ्यावा लागतो. त्यांना **वाक्प्रचार** म्हणतात. उदा., आनंद गगनात न मावणे = खूप आनंद होणे.', en: 'A **वाक्प्रचार** is a phrase whose meaning is NOT the meaning of its words. "Joy not fitting in the sky" means "to be overjoyed". In exams you must give the meaning AND use it in a sentence.' },
     { type: 'vocab', title: 'वाक्प्रचार आणि अर्थ', words: VAK.map(([p, m, en]) => ({ mr: p, mrm: m, en })) },
+    { type: 'tip', text: 'To practise **sentences**, open the next topic: **वाक्प्रचार — वाक्यात उपयोग**.' },
     ex('वाक्यात उपयोग — Using one in a sentence', 'नवल वाटणे', ['अर्थ: आश्चर्य वाटणे.', 'वाक्य: सोनाली स्वतःहून पुस्तक वाचत होती, हे पाहून सर्वांना **नवल वाटले**.', 'Tip: change the ending to fit the sentence: वाटणे → वाटले.']),
   ],
 };
@@ -439,7 +468,10 @@ export const cards: Card[] = [
   { front: 'बैल / मोर / उंट — स्त्रीलिंग', back: 'गाय / लांडोर / सांडणी' },
   { front: 'वही / नदी / केळे — अनेकवचन', back: 'वह्या / नद्या / केळी' },
   { front: 'यश / आशा / जय — विरुद्धार्थी', back: 'अपयश / निराशा / पराजय' },
-  { front: 'घर / पाणी / झाड — समानार्थी', back: 'सदन / जल / वृक्ष' },
+  { front: 'घर / पाणी / झाड — समानार्थी', back: 'गृह / जल / वृक्ष' },
+  { front: 'पुस्तकालय / कन्या / दवाखाना — समानार्थी', back: 'वाचनालय / पुत्री / रुग्णालय' },
+  { front: 'गृहस्थ / बंधू / सोय — विरुद्धार्थी', back: 'गृहिणी / भगिनी / गैरसोय' },
+  ...cards2,
   { front: '. , ; : ? !', back: 'पूर्णविराम, स्वल्पविराम, अर्धविराम, अपूर्णविराम, प्रश्नचिन्ह, उद्गारचिन्ह' },
   { front: '- आणि —', back: 'संयोगचिन्ह (short) आणि अपसरणचिन्ह (long)' },
   { front: 'नाम / सर्वनाम / विशेषण / क्रियापद', back: 'name / instead of a name / describes / action' },

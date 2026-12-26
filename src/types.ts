@@ -79,6 +79,8 @@ export interface Generator {
   id: string;
   topicId: string;
   level: Level;
+  /** Makes notebook (write) questions: used in practice, never in mock tests */
+  notebook?: boolean;
   make(r: Rng): QuestionDraft;
 }
 

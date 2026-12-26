@@ -63,6 +63,13 @@ export const MR_GEN_EXPLAIN: Record<string, Explain> = {
   'mrg-avyay-keval': { given: 'A sentence that starts with a gap and !', find: 'The feeling word (केवलप्रयोगी अव्यय) that fits.', start: 'What is the feeling: praise, pity, shock, joy, dislike or "be quiet"?' },
   'mrg-avyay-kind': { given: 'Four अव्यये (words that never change).', find: 'The one of the type asked for.', start: 'शब्दयोगी: after a noun. उभयान्वयी: joins sentences. केवलप्रयोगी: feeling + !' },
   'mrg-vak': { given: 'A वाक्प्रचार (a phrase with a special meaning).', find: 'What it really means.', start: 'Don’t take the words literally. When would someone say this?' },
+  'mrg-vu-right': { given: 'A वाक्प्रचार and three sentences that use it.', find: 'The ONE sentence that uses it correctly.', start: 'For each sentence ask: does the meaning fit? Is anything missing (like न, or …पासून)? Is the ending right?' },
+  'mrg-vu-meaning': { given: 'A sentence with a वाक्प्रचार in it.', find: 'What the phrase means in this sentence.', start: 'Find the phrase first, then think what it means.' },
+  'mrg-vu-tf': { given: 'A sentence that uses a वाक्प्रचार.', find: 'Is it used correctly — बरोबर or चूक?', start: 'Check the meaning, then check how the sentence is built.' },
+  'mrg-vu-write': { given: 'A वाक्प्रचार.', find: 'Its meaning, and your own sentence using it (in your notebook).', start: 'Write the meaning. Then: who did it, to whom / about what, and change the ending to fit.' },
+  'mrg-sh-pick': { given: 'Four ways of writing one word.', find: 'The one that is spelt correctly (शुद्ध).', start: 'Compare them letter by letter: मात्रा, उकार, वेलांटी, half letters.' },
+  'mrg-sh-tf': { given: 'One word.', find: 'Is it spelt correctly — बरोबर or चूक?', start: 'Picture the word from your lessons and check each part.' },
+  'mrg-sh-write': { given: 'Five hard words.', find: 'Write each one three times in your notebook.', start: 'Look, cover, write, check.' },
   'mrg-vak-match': { given: 'Phrases on the left and meanings on the right (shuffled).', find: 'The meaning of each phrase.', start: 'Do the ones from your lessons first.' },
 };
 
@@ -79,4 +86,6 @@ export const MR_TOPIC_CONTEXT: Record<string, string> = {
   'mr7-gr-jati': 'Grammar: **शब्दांच्या जाती** — noun, pronoun, adjective, verb.',
   'mr7-gr-avyay': 'Grammar: **अव्यये** — words that never change.',
   'mr7-gr-vak': 'Grammar: **वाक्प्रचार** — phrases with special meanings.',
+  'mr7-gr-vakuse': 'Grammar: using a **वाक्प्रचार** correctly in a sentence.',
+  'mr7-gr-shuddh': 'Grammar: **शुद्धलेखन** — spelling hard words correctly.',
 };

@@ -48,6 +48,8 @@ export const MR_UNITS: Unit[] = [
       { id: 'mr7-gr-jati', code: 'शब्दांच्या जाती', title: 'नाम, सर्वनाम, विशेषण, क्रियापद — Parts of speech' },
       { id: 'mr7-gr-avyay', code: 'अव्यये', title: 'अव्यये — Words that don’t change' },
       { id: 'mr7-gr-vak', code: 'वाक्प्रचार', title: 'वाक्प्रचार — Phrases & their meanings' },
+      { id: 'mr7-gr-vakuse', code: 'वाक्यात उपयोग', title: 'वाक्प्रचार — वाक्यात उपयोग' },
+      { id: 'mr7-gr-shuddh', code: 'शुद्धलेखन', title: 'शुद्धलेखन — Spelling hard words' },
     ],
   },
 ];
