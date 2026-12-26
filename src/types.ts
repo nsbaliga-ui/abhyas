@@ -89,7 +89,7 @@ export type LessonBlock =
   | { type: 'mistake'; text: string }
   | { type: 'figure'; svg: string; caption?: string }
   | { type: 'tiler' }
-  /** Word meanings: Marathi word, English meaning, optional simple Marathi meaning */
+  /** Word meanings: Marathi (or Hindi) word, English meaning, optional simple meaning in the same language */
   | { type: 'vocab'; title?: string; words: { mr: string; en: string; mrm?: string }[] }
   /** The same idea in Marathi and English, side by side */
   | { type: 'bi'; title?: string; mr: string; en: string }
@@ -107,7 +107,7 @@ export interface Topic {
   title: string;
 }
 
-export type SubjectId = 'maths' | 'marathi' | 'science' | 'ss';
+export type SubjectId = 'maths' | 'marathi' | 'science' | 'ss' | 'hindi';
 
 export interface Unit {
   id: string;

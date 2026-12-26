@@ -7,6 +7,9 @@ import { generators as sc4gen } from './science8/ch4-engine';
 import * as sc6 from './science8/ch6';
 import { generators as sc6gen } from './science8/ch6-engine';
 import { SS_UNITS, SS_BOOK_TITLE } from './social7/book';
+import { HI_UNITS, HI_BOOK_TITLE } from './hindi7/book';
+import * as hi5 from './hindi7/ch5';
+import * as hi7 from './hindi7/ch7';
 import * as ss1 from './social7/ch1';
 import * as ss2 from './social7/ch2';
 import * as ss3 from './social7/ch3';
@@ -47,9 +50,12 @@ const CONTENT: Record<string, UnitContent> = {
   'ss7-c2': { lessons: ss2.lessons, questions: ss2.questions, generators: ss2.generators, cards: ss2.cards },
   'ss7-c3': { lessons: ss3.lessons, questions: ss3.questions, generators: ss3.generators, cards: ss3.cards },
   'ss7-c6': { lessons: ss6.lessons, questions: ss6.questions, generators: ss6.generators, cards: ss6.cards },
+  // Hindi (NCERT Malhar, Class 7)
+  'hi7-c5': { lessons: hi5.lessons, questions: hi5.questions, generators: hi5.generators, cards: hi5.cards },
+  'hi7-c7': { lessons: hi7.lessons, questions: hi7.questions, generators: hi7.generators, cards: hi7.cards },
 };
 
-export const UNITS: Unit[] = [...MATHS_UNITS, ...MR_UNITS, ...SC_UNITS, ...SS_UNITS];
+export const UNITS: Unit[] = [...MATHS_UNITS, ...MR_UNITS, ...SC_UNITS, ...SS_UNITS, ...HI_UNITS];
 
 export interface Subject {
   id: string;
@@ -66,10 +72,10 @@ export const SUBJECTS: Subject[] = [
   { id: 'science', name: 'Science', available: true, path: '/science', book: SC_BOOK_TITLE, color: '#059669' },
   { id: 'ss', name: 'Social Science', available: true, path: '/ss', book: SS_BOOK_TITLE, color: '#d97706' },
   { id: 'english', name: 'English', available: false, color: '#0284c7' },
-  { id: 'hindi', name: 'Hindi', available: false, color: '#dc2626' },
+  { id: 'hindi', name: 'Hindi', available: true, path: '/hindi', book: HI_BOOK_TITLE, color: '#dc2626' },
 ];
 
-export { BOOK_TITLE, MR_BOOK_TITLE, SC_BOOK_TITLE, SS_BOOK_TITLE };
+export { BOOK_TITLE, MR_BOOK_TITLE, SC_BOOK_TITLE, SS_BOOK_TITLE, HI_BOOK_TITLE };
 
 export const unitsOf = (subject: SubjectId) => UNITS.filter((u) => u.subject === subject);
 export const subjectOf = (u: Unit) => SUBJECTS.find((s) => s.id === u.subject)!;
@@ -81,7 +87,7 @@ export const getUnit = (id: string) => UNITS.find((u) => u.id === id);
 export const getTopic = (id: string) => topicIndex.get(id);
 
 export const unitLabel = (u: Unit) =>
-  u.subject === 'marathi'
+  u.subject === 'marathi' || u.subject === 'hindi'
     ? u.kind === 'grammar' ? 'व्याकरण' : `पाठ ${u.number}`
     : u.kind === 'chapter' ? `Chapter ${u.number}`
     : u.kind === 'unit' ? `Unit ${u.number}` : u.kind === 'project' ? `Project ${u.number}` : 'Skills';

@@ -18,6 +18,11 @@ export const matchRightCount = (q: Extract<Question, { type: 'match' }>, r: Resp
 
 /** Is this question from the Marathi book? */
 export const isMarathi = (q: { topicId: string }) => q.topicId.startsWith('mr');
+/** Is this question from the Hindi book? */
+export const isHindi = (q: { topicId: string }) => q.topicId.startsWith('hi');
+/** True/False labels in the book's language. */
+export const tfLabel = (q: { topicId: string }, v: boolean) =>
+  isMarathi(q) ? (v ? 'बरोबर (True)' : 'चूक (False)') : isHindi(q) ? (v ? 'सही (True)' : 'गलत (False)') : v ? 'True' : 'False';
 
 const clean = (s: string) => s.replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim();
 
@@ -55,7 +60,9 @@ export function parseNumberList(input: string): number[] | null {
 const normText = (s: string) =>
   clean(s)
     .toLowerCase()
-    .replace(/[.!?]+$/, '')
+    .replace(/[.!?।]+$/, '')
+    .replace(/[\u200c\u200d\u093c]/g, '') // Hindi: joiners and the nukta dot do not matter (ज़ = ज)
+    .replace(/\u0901/g, '\u0902') // chandrabindu = anusvara (माँ = मां)
     .replace(/([a-z])[-−–](?=[a-z])/g, '$1 ') // "high-yielding" = "high yielding"
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC') // "Harṣha" = "Harsha"
     .replace(/\s+/g, ' ');
@@ -123,7 +130,7 @@ export function answerText(q: Question): string {
     case 'mcq':
       return q.options[q.answer];
     case 'tf':
-      return isMarathi(q) ? (q.answer ? 'बरोबर (True)' : 'चूक (False)') : q.answer ? 'True' : 'False';
+      return tfLabel(q, q.answer);
     case 'match':
       return q.pairs.map(([a, b]) => `${a} → ${b}`).join(';  ');
     case 'write':

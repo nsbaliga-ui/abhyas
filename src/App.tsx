@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, FlaskConical, Flag, Landmark, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
+import { BarChart3, BookOpen, FlaskConical, Flag, Landmark, BookA, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { addStudyTime, update, useAppState } from './lib/store';
@@ -26,6 +26,7 @@ const NAV = [
   { to: '/maths', label: 'Maths', icon: BookOpen, bottom: true },
   { to: '/marathi', label: 'मराठी', icon: Languages, bottom: true },
   { to: '/science', label: 'Science', icon: FlaskConical, bottom: true },
+  { to: '/hindi', label: 'हिंदी', icon: BookA, bottom: true },
   { to: '/ss', label: 'Social Science', icon: Landmark, bottom: true },
   { to: '/mistakes', label: 'Mistakes', icon: NotebookPen, bottom: true },
   { to: '/test', label: 'Mock test', icon: ClipboardCheck, bottom: true },
@@ -133,6 +134,7 @@ export function App() {
             <Route path="/marathi" element={<Subject key="marathi" subject="marathi" />} />
             <Route path="/science" element={<Subject key="science" subject="science" />} />
             <Route path="/ss" element={<Subject key="ss" subject="ss" />} />
+            <Route path="/hindi" element={<Subject key="hindi" subject="hindi" />} />
             <Route path="/unit/:unitId" element={<UnitPage />} />
             <Route path="/learn/:topicId" element={<Lesson />} />
             <Route path="/practice/:kind/:id" element={<Practice />} />

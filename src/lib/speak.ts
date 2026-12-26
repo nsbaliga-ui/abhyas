@@ -3,7 +3,7 @@
  * Marathi: Android Google "Speech Services" → Marathi. If no Marathi voice exists, a Hindi voice is used (same script).
  * English: an Indian English voice if there is one, otherwise any English voice. Maths is read as words.
  */
-export type SpeakLang = 'mr' | 'en';
+export type SpeakLang = 'mr' | 'hi' | 'en';
 
 const cached: Partial<Record<SpeakLang, SpeechSynthesisVoice | null>> = {};
 
@@ -12,8 +12,8 @@ function pickVoice(lang: SpeakLang): SpeechSynthesisVoice | null {
   if (hit) return hit;
   const voices = window.speechSynthesis?.getVoices() ?? [];
   const by = (re: RegExp) => voices.find((v) => re.test(v.lang.replace('_', '-')));
-  const v = lang === 'mr'
-    ? by(/^mr(-|$)/i) ?? by(/^hi(-|$)/i) ?? null
+  const v = lang === 'mr' ? by(/^mr(-|$)/i) ?? by(/^hi(-|$)/i) ?? null
+    : lang === 'hi' ? by(/^hi(-|$)/i) ?? by(/^mr(-|$)/i) ?? null
     : by(/^en-IN$/i) ?? by(/^en-GB$/i) ?? by(/^en-US$/i) ?? by(/^en(-|$)/i) ?? null;
   cached[lang] = v;
   return v;
@@ -33,6 +33,7 @@ export function hasMarathiVoice(): 'mr' | 'hi' | null {
 export function speakable(text: string): string {
   return text
     .replace(/\$[^$]*\$/g, ' ')
+    .replace(/^- /gm, '') // bullet points
     .replace(/\*\*/g, '')
     .replace(/\([^()]*[A-Za-z][^()]*\)/g, ' ') // English hints in brackets
     .replace(/[A-Za-z]+/g, ' ')
@@ -107,7 +108,7 @@ export function speakableEn(text: string): string {
 
 export function speak(text: string, onEnd?: () => void, lang: SpeakLang = 'mr'): boolean {
   if (!canSpeak()) return false;
-  const say = lang === 'mr' ? speakable(text) : speakableEn(text);
+  const say = lang === 'en' ? speakableEn(text) : speakable(text);
   if (!say) return false;
   const synth = window.speechSynthesis;
   synth.cancel();
@@ -117,9 +118,9 @@ export function speak(text: string, onEnd?: () => void, lang: SpeakLang = 'mr'):
     u.voice = v;
     u.lang = v.lang;
   } else {
-    u.lang = lang === 'mr' ? 'mr-IN' : 'en-IN';
+    u.lang = lang === 'mr' ? 'mr-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
   }
-  u.rate = lang === 'mr' ? 0.85 : 0.95; // a little slower, for a learner
+  u.rate = lang === 'en' ? 0.95 : 0.85; // a little slower, for a learner
   if (onEnd) {
     u.onend = onEnd;
     u.onerror = onEnd;
@@ -136,6 +137,7 @@ export function stopSpeaking() {
 if (canSpeak()) {
   window.speechSynthesis.onvoiceschanged = () => {
     delete cached.mr;
+    delete cached.hi;
     delete cached.en;
   };
 }

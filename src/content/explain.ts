@@ -4,7 +4,8 @@
  * Written by hand, so it is always correct. No AI involved.
  */
 import type { Question } from '../types';
-import { isMarathi } from '../lib/check';
+import { isHindi, isMarathi, tfLabel } from '../lib/check';
+import { HI_GEN_EXPLAIN, HI_TOPIC_CONTEXT } from './hindi7/explain-hi';
 import { SS_GEN_EXPLAIN } from './social7/explain-ss';
 import { marathiExplain, MR_GEN_EXPLAIN, MR_TOPIC_CONTEXT } from './marathi7/explain-mr';
 
@@ -185,6 +186,8 @@ export const GEN_EXPLAIN: Record<string, Explain> = {
 
   // ---------- Social Science: written next to each recipe, in social7/kit.ts ----------
   ...SS_GEN_EXPLAIN,
+  // ---------- Hindi: written next to each recipe, in hindi7/kit.ts ----------
+  ...HI_GEN_EXPLAIN,
   // ---------- Unit 11: Graphs ----------
   'g111-eval': { given: 'A function like y = 3x + 2 and a value of x.', find: 'The value of y.', start: 'Put the x number in place of x, then work it out: multiply first, then add or subtract.' },
   'g111-xfromy': { given: 'A function and a value of **y**.', find: 'The value of x that gives that y.', start: 'Work backwards: undo the + or − first, then undo the ×.' },
@@ -332,11 +335,11 @@ export function answerShape(q: Question): string {
     case 'ar':
       return 'Choose one of A, B, C or D.';
     case 'tf':
-      return isMarathi(q) ? 'Choose बरोबर (True) or चूक (False).' : 'Choose True or False.';
+      return `Choose ${tfLabel(q, true)} or ${tfLabel(q, false)}.`;
     case 'match':
       return 'Tap an item on the left, then its partner on the right. Do this for every pair, then tap Check.';
     case 'write':
-      return 'Write the answer in Marathi in your notebook. Then tap "Show model answer", compare, and mark yourself honestly.';
+      return `Write the answer${isMarathi(q) ? ' in Marathi' : isHindi(q) ? ' in Hindi' : ''} in your notebook. Then tap "Show model answer", compare, and mark yourself honestly.`;
     case 'mcq':
       return 'Choose one of the options.';
     case 'input': {
@@ -344,7 +347,7 @@ export function answerShape(q: Question): string {
       const unit = q.prefix || q.suffix ? ` (the ${[q.prefix, q.suffix].filter(Boolean).join(' / ')} is already in the box)` : '';
       if (a.kind === 'numbers') return `Type the numbers in order with commas between them, like 5, 8, 11, 14${unit}.`;
       if (a.kind === 'expr') return `Type a rule using ${a.variable}, like 3${a.variable} + 2 or 20 − 4${a.variable}.`;
-      if (a.kind === 'text') return 'Type a word or short answer.';
+      if (a.kind === 'text') return isHindi(q) ? 'Type a word or short answer in Hindi (हिंदी). Small marks like ँ/ं and the nukta dot do not matter.' : 'Type a word or short answer.';
       return `Type just the number${unit}. Negative numbers start with −, decimals use a point (2.5).`;
     }
   }
@@ -362,6 +365,7 @@ export function explainFor(q: Question): Explain & { context?: string } {
     const mr = own ?? marathiExplain(q);
     return { ...(mr ?? byType(q)), context: MR_TOPIC_CONTEXT[q.topicId] };
   }
+  if (isHindi(q)) return { ...(own ?? byType(q)), context: HI_TOPIC_CONTEXT[q.topicId] };
   return { ...(own ?? byType(q)), context: own ? undefined : TOPIC_CONTEXT[q.topicId] };
 }
 

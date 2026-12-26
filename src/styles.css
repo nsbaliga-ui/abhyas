@@ -99,7 +99,7 @@ ul { margin: 0.4rem 0; padding-left: 1.3rem; }
     min-width: 0;
   }
   .bottomnav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 420px) { .bottomnav a { font-size: 0.64rem; } }
+  @media (max-width: 420px) { .bottomnav a { font-size: 0.6rem; letter-spacing: -0.02em; } .bottomnav { padding-left: 2px; padding-right: 2px; } }
   .bottomnav a.active { color: var(--primary); }
 }
 

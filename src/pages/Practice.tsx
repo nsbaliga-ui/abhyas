@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
 import { bankQuestion, getTopic, getUnit, lessonFor, unitLabel } from '../content';
-import { answerText, isAnswered, isCorrect, isMarathi, matchRightCount, responseText } from '../lib/check';
+import { answerText, isAnswered, isCorrect, isHindi, isMarathi, matchRightCount, responseText } from '../lib/check';
 import { Speak, speakLangFor } from '../components/Speak';
 import { ReportButton, questionTarget } from '../components/Report';
 import { AskButton } from '../components/Ask';
@@ -16,7 +16,7 @@ import { Scratchpad } from '../components/Scratchpad';
 import { Hints, Modal, Solution, TopBar, useToast } from '../components/ui';
 import { copyText, questionPlain } from '../lib/util';
 import { HelpPanel } from '../components/HelpPanel';
-import { Block } from './Lesson';
+import { Block, blockVoice } from './Lesson';
 import { AR_OPTIONS } from '../lib/check';
 
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
@@ -338,8 +338,8 @@ export function Practice() {
             <Hints hints={q.hints} shown={hints} />
             {q.type === 'write' && (showModel || status !== 'answering') && (
               <div className="model">
-                <div className="row" style={{ gap: 6 }}><span className="label">Model answer</span>{isMarathi(q) && <Speak text={q.model} />}</div>
-                <Rich className={isMarathi(q) ? 'lang-mr' : ''} text={q.model} />
+                <div className="row" style={{ gap: 6 }}><span className="label">Model answer</span>{(isMarathi(q) || isHindi(q)) && <Speak lang={isHindi(q) ? 'hi' : 'mr'} text={q.model} />}</div>
+                <Rich className={isMarathi(q) || isHindi(q) ? 'lang-mr' : ''} text={q.model} />
                 {q.modelEn && <Rich className="lang-en" text={q.modelEn} />}
               </div>
             )}
@@ -401,7 +401,7 @@ export function Practice() {
             <BookOpen size={20} color="var(--primary)" />
             <strong style={{ flex: 1 }}>Lesson: {topic ? `${topic.topic.code} ${topic.topic.title}` : ''}</strong>
           </div>
-          {lesson.map((b, i) => <Block key={i} b={b} en={topic?.unit.subject === 'maths'} />)}
+          {lesson.map((b, i) => <Block key={i} b={b} say={topic ? blockVoice(topic.topic.id) : undefined} />)}
           <div className="actions" style={{ justifyContent: 'center' }}>
             <button className="btn primary big" onClick={() => setLessonOpen(false)}>Back to my question</button>
           </div>

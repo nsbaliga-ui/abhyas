@@ -1,7 +1,7 @@
 import { Keyboard, Calculator, Mic } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Question, Response } from '../types';
-import { AR_OPTIONS, isMarathi, parseMatch } from '../lib/check';
+import { AR_OPTIONS, isHindi, isMarathi, parseMatch, tfLabel } from '../lib/check';
 import { makeRng } from '../lib/rng';
 import { Speak, speakLangFor } from './Speak';
 import { canListen, firstNumber, listenOnce, logHeard, spokenNumbers } from '../lib/listen';
@@ -59,6 +59,7 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
         <div className="prompt-row">
           <Rich className="prompt" text={q.prompt} />
           {sayLang === 'mr' && <Speak text={q.prompt} />}
+          {sayLang === 'hi' && <Speak lang="hi" text={[q.prompt, ...(q.type === 'mcq' ? order.map((oi) => q.options[oi]) : [])].join('। ')} />}
           {sayLang === 'en' && <Speak lang="en" text={[q.prompt, ...(q.type === 'mcq' ? order.map((oi, pos) => `${LETTERS[pos]}: ${q.options[oi]}`) : [])].join('. ')} />}
         </div>
       )}
@@ -81,7 +82,7 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
         <div className="tfrow">
           {[true, false].map((v) => (
             <button key={String(v)} type="button" className={optClass(response === v, v === q.answer, false)} disabled={locked} onClick={() => onChange(v)}>
-              {isMarathi(q) ? (v ? 'बरोबर (True)' : 'चूक (False)') : v ? 'True' : 'False'}
+              {tfLabel(q, v)}
             </button>
           ))}
         </div>
@@ -132,7 +133,7 @@ function TypedAnswer({ q, value, onChange, onSubmit, locked, mark }: {
 
   // say the answer instead of typing it (English subjects only; fills the box, she still presses Check)
   const toast = useToast();
-  const voice = canListen() && !isMarathi(q) && q.answer.kind !== 'expr';
+  const voice = canListen() && !isMarathi(q) && !isHindi(q) && q.answer.kind !== 'expr';
   const [listening, setListening] = useState(false);
   const stop = useRef<() => void>(() => {});
   useEffect(() => () => stop.current(), [q.id]);
@@ -167,6 +168,7 @@ function TypedAnswer({ q, value, onChange, onSubmit, locked, mark }: {
   const placeholder =
     q.answer.kind === 'numbers' ? 'e.g. 5, 8, 11, 14'
     : q.answer.kind === 'expr' ? `e.g. 3${q.answer.variable} + 2`
+    : isHindi(q) ? 'उत्तर हिंदी में लिखो'
     : 'Your answer';
 
   const onKey = (k: string) => {

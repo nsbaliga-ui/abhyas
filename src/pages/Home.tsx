@@ -55,12 +55,12 @@ export function Home() {
           <Link to="/maths" className="small">Change</Link>
         </div>
         {current.length === 0 ? (
-          <div className="card muted">Pick the units you're studying in class from the <Link to="/maths">Maths</Link>, <Link to="/marathi">Marathi</Link>, <Link to="/science">Science</Link> or <Link to="/ss">Social Science</Link> book (tap the ☆ star).</div>
+          <div className="card muted">Pick the units you're studying in class from the <Link to="/maths">Maths</Link>, <Link to="/marathi">Marathi</Link>, <Link to="/science">Science</Link>, <Link to="/ss">Social Science</Link> or <Link to="/hindi">Hindi</Link> book (tap the ☆ star).</div>
         ) : (
           <div className="grid two">
             {current.map((u) => (
               <Link key={u!.id} to={`/unit/${u!.id}`} className="tile">
-                <div className="muted small">{unitLabel(u!)} · {u!.subject === 'marathi' ? 'मराठी' : u!.subject === 'science' ? 'Science' : u!.subject === 'ss' ? 'Social Science' : 'Maths'}</div>
+                <div className="muted small">{unitLabel(u!)} · {u!.subject === 'marathi' ? 'मराठी' : u!.subject === 'science' ? 'Science' : u!.subject === 'ss' ? 'Social Science' : u!.subject === 'hindi' ? 'हिंदी' : 'Maths'}</div>
                 <div className="t">{u!.title}</div>
                 <div className="d">{unitHasContent(u!.id, s.customQuestions) ? `${u!.topics.length} topic${u!.topics.length > 1 ? 's' : ''} · Learn & practise` : 'Content coming soon'}</div>
               </Link>

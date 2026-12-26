@@ -25,7 +25,7 @@ interface Running {
 }
 
 /** Subjects whose tests can end with written answers. */
-const hasWritten = (u: { subject: string }) => u.subject === 'science' || u.subject === 'ss';
+const hasWritten = (u: { subject: string }) => u.subject === 'science' || u.subject === 'ss' || u.subject === 'hindi';
 
 export function MockTest() {
   const s = useAppState();

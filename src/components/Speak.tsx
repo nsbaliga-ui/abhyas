@@ -7,6 +7,7 @@ import { useToast } from './ui';
 /** Which voice reads this topic aloud, or null where read-aloud is not offered. */
 export function speakLangFor(topicId: string): SpeakLang | null {
   if (topicId.startsWith('mr')) return 'mr';
+  if (topicId.startsWith('hi')) return 'hi';
   return getTopic(topicId)?.unit.subject === 'maths' ? 'en' : null;
 }
 
