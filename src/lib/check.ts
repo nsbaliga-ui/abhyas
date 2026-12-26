@@ -24,7 +24,7 @@ export const isHindi = (q: { topicId: string }) => q.topicId.startsWith('hi');
 export const tfLabel = (q: { topicId: string }, v: boolean) =>
   isMarathi(q) ? (v ? 'बरोबर (True)' : 'चूक (False)') : isHindi(q) ? (v ? 'सही (True)' : 'गलत (False)') : v ? 'True' : 'False';
 
-const clean = (s: string) => s.replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim();
+const clean = (s: string) => s.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim();
 
 /** Reads "45", "-3", "₹ 1,250", "75%", "3/4", "1 1/2", "54 cm" → number (or null). */
 export function parseNumber(input: string): number | null {
@@ -89,7 +89,9 @@ export function checkTyped(spec: AnswerSpec, input: string): boolean {
     case 'text': {
       // "the retina" and "retina" both count
       const core = (s: string) => normText(s).replace(/^(the|a|an) /, '');
-      return spec.accept.some((a) => core(a) === core(input));
+      // "south-east", "south east" and "southeast" all count, whatever dash the keyboard makes
+      const compact = (s: string) => core(s).replace(/[\s\-\u2010-\u2015\u2212\u00ad]/g, '');
+      return spec.accept.some((a) => core(a) === core(input) || compact(a) === compact(input));
     }
   }
 }

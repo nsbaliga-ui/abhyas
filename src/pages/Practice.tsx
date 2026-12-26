@@ -80,7 +80,6 @@ export function Practice() {
   const [done, setDone] = useState(false);
   const [arHelp, setArHelp] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [helped, setHelped] = useState(false); // opened "what is this asking?" before answering
   const [lessonOpen, setLessonOpen] = useState(false);
   const [showModel, setShowModel] = useState(false); // notebook questions: model answer shown
   const started = useRef(Date.now());
@@ -107,7 +106,6 @@ export function Practice() {
       setEliminated([]);
       setShowSol(false);
       setHelpOpen(false);
-      setHelped(false);
       setLessonOpen(false);
       setShowModel(false);
       started.current = Date.now();
@@ -141,7 +139,8 @@ export function Practice() {
   const maxTries = q?.type === 'tf' ? 1 : 3;
   const finish = (solved: boolean) => {
     if (!q) return;
-    const firstTry = solved && wrong === 0 && hints === 0 && !helped;
+    // Opening "What is this asking?" only explains the question, so it does not cancel first time.
+    const firstTry = solved && wrong === 0 && hints === 0;
     recordAttempt({ q, firstTry, solved, wrongOnce: wrong > 0 || !solved, hints, ms: Date.now() - started.current, mode: setup.mode });
     setResults((r) => [...r, { firstTry, solved, fixed: solved && wrong === 0, qid: q.id }]);
   };
@@ -219,7 +218,6 @@ export function Practice() {
   };
 
   const openHelp = () => {
-    if (status === 'answering') setHelped(true);
     setHelpOpen(true);
   };
 
@@ -245,7 +243,7 @@ export function Practice() {
           ) : (
             <>
               <p style={{ fontSize: '1.2rem' }}><strong>{ft}</strong> of {results.length} right first time</p>
-              <p className="muted">{hinted > 0 && `${hinted} more right on the first go with a hint. `}
+              <p className="muted">{hinted > 0 && `${hinted} more right after using a hint. `}
                 {retried > 0 && `${retried} right after another try. `}
                 {results.length - solved > 0 && `${results.length - solved} not solved. `}</p>
               {notebook > 0 && <p className="muted"><strong>{notebook}</strong> {notebook === 1 ? 'question' : 'questions'} went into your mistake notebook (every question that needed more than one try).</p>}
@@ -323,6 +321,7 @@ export function Practice() {
             {status === 'right' && (
               <div className="feedback good">
                 <div className="title"><CheckCircle2 size={22} /> {wrong === 0 && hints === 0 ? 'Correct — brilliant!' : 'Correct — well done for sticking with it!'}</div>
+                {wrong === 0 && hints > 0 && setup.mode !== 'mistakes' && <p className="muted" style={{ margin: '4px 0 0' }}>You used a hint, so this one counts as “right with a hint”, not “right first time”.</p>}
                 {setup.mode === 'mistakes' && (wrong === 0
                   ? <div>Fixed! This one is out of your mistake notebook.</div>
                   : <div>It stays in your notebook because the first try was wrong. Get it right on your first go next time to clear it.</div>)}
