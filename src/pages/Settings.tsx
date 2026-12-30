@@ -42,7 +42,7 @@ export function SettingsPage() {
         </div>
         <div className="row">
           <div style={{ flex: 1 }}><strong>Text size</strong></div>
-          <Seg value={s.settings.textSize} onChange={(v) => set('textSize', v)} options={[{ v: 'normal', label: 'Normal' }, { v: 'large', label: 'Large' }]} />
+          <Seg value={s.settings.textSize} onChange={(v) => set('textSize', v)} options={[{ v: 'normal', label: 'Normal' }, { v: 'large', label: 'Large' }, { v: 'xl', label: 'Extra large' }]} />
         </div>
         <div className="row">
           <div style={{ flex: 1 }}><strong>Questions per practice</strong><div className="small muted">How many questions in one practice session</div></div>

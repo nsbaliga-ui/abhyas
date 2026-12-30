@@ -46,7 +46,7 @@ export interface Settings {
   sound: boolean;
   animations: boolean;
   breakMinutes: number; // 0 = off
-  textSize: 'normal' | 'large';
+  textSize: 'normal' | 'large' | 'xl';
   sessionLength: number; // questions per practice session
   // birthday surprise — typed in by a parent, kept on this device only
   birthdayName: string;

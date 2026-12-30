@@ -551,3 +551,17 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 :root.skin-vision:not([data-theme='dark']) .container > div > p.muted, :root.skin-vision:not([data-theme='dark']) .section > h2 { text-shadow: 0 1px 8px rgba(255, 244, 232, 0.9); }
 .bottomnav a .bn-icon { overflow: visible; max-width: none; }
 @media (max-width: 899px) { .bottomnav a { overflow: visible; } }
+
+/* bigger small text (owner 30-12-2026: "main screen fonts are very small" on her tablet) */
+:root[data-text='xl'] { font-size: 22px; }
+.small { font-size: 0.95rem; }
+.tile .t { font-size: 1.08rem; }
+.tile .d { font-size: 0.95rem; }
+.crumb { font-size: 0.95rem; }
+.chip { font-size: 0.85rem; }
+.navlink { font-size: 1.02rem; }
+.subjectbar .subj { font-size: 1.02rem; }
+.stat .l { font-size: 0.92rem; }
+.tab { font-size: 1rem; }
+@media (max-width: 899px) { .bottomnav a { font-size: 0.75rem; } }
+@media (max-width: 420px) { .bottomnav a { font-size: 0.7rem; } }
