@@ -160,7 +160,7 @@ export function Practice() {
     }
   }, [setup, load, kind, id]);
 
-  if (!setup) return <div className="empty">Nothing to practise here.</div>;
+  if (!setup) return <div className="empty">Nothing to practice here.</div>;
   if (setup.queue && setup.queue.length === 0)
     return (
       <div>

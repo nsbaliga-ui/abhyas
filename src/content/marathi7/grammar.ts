@@ -410,7 +410,7 @@ export const lessons: Record<string, LessonBlock[]> = {
   ],
   'mr7-gr-vachan': [
     { type: 'bi', title: 'वचन म्हणजे काय? — Singular and plural', mr: 'एका वस्तूसाठी **एकवचन**, अनेक वस्तूंसाठी **अनेकवचन**.', en: '**एकवचन** = one thing (singular). **अनेकवचन** = many things (plural).' },
-    { type: 'text', text: '**Common patterns** (not every word follows them — practise!):\n- ending in **ा** → **े**: घोडा → घोडे, आंबा → आंबे, रस्ता → रस्ते\n- ending in **ी** → **्या**: वही → वह्या, नदी → नद्या, खुर्ची → खुर्च्या\n- ending in a consonant (feminine) → **ी**: गोष्ट → गोष्टी, भिंत → भिंती\n- neuter consonant → **े**: घर → घरे, पुस्तक → पुस्तके, झाड → झाडे\n- ending in **े** (neuter) → **ी**: केळे → केळी, गाणे → गाणी\n- ending in **ू** → **े**: पाखरू → पाखरे, लिंबू → लिंबे' },
+    { type: 'text', text: '**Common patterns** (not every word follows them — practice!):\n- ending in **ा** → **े**: घोडा → घोडे, आंबा → आंबे, रस्ता → रस्ते\n- ending in **ी** → **्या**: वही → वह्या, नदी → नद्या, खुर्ची → खुर्च्या\n- ending in a consonant (feminine) → **ी**: गोष्ट → गोष्टी, भिंत → भिंती\n- neuter consonant → **े**: घर → घरे, पुस्तक → पुस्तके, झाड → झाडे\n- ending in **े** (neuter) → **ी**: केळे → केळी, गाणे → गाणी\n- ending in **ू** → **े**: पाखरू → पाखरे, लिंबू → लिंबे' },
     { type: 'tip', text: 'Some words stay the same: **शाळा → शाळा**, **कथा → कथा**, **डोंगर → डोंगर**. Use the "एक … / दोन …" test: एक शाळा, दोन शाळा.' },
     { type: 'vocab', title: 'एकवचन → अनेकवचन', words: VACHAN.slice(0, 16).map(([s, p, , en]) => ({ mr: `${s} → ${p}`, en })) },
   ],
@@ -445,7 +445,7 @@ export const lessons: Record<string, LessonBlock[]> = {
   'mr7-gr-vak': [
     { type: 'bi', title: 'वाक्प्रचार — Phrases', mr: 'काही शब्दसमूहांचा अर्थ शब्दशः न घेता **वेगळा** घ्यावा लागतो. त्यांना **वाक्प्रचार** म्हणतात. उदा., आनंद गगनात न मावणे = खूप आनंद होणे.', en: 'A **वाक्प्रचार** is a phrase whose meaning is NOT the meaning of its words. "Joy not fitting in the sky" means "to be overjoyed". In exams you must give the meaning AND use it in a sentence.' },
     { type: 'vocab', title: 'वाक्प्रचार आणि अर्थ', words: VAK.map(([p, m, en]) => ({ mr: p, mrm: m, en })) },
-    { type: 'tip', text: 'To practise **sentences**, open the next topic: **वाक्प्रचार — वाक्यात उपयोग**.' },
+    { type: 'tip', text: 'To practice **sentences**, open the next topic: **वाक्प्रचार — वाक्यात उपयोग**.' },
     ex('वाक्यात उपयोग — Using one in a sentence', 'नवल वाटणे', ['अर्थ: आश्चर्य वाटणे.', 'वाक्य: सोनाली स्वतःहून पुस्तक वाचत होती, हे पाहून सर्वांना **नवल वाटले**.', 'Tip: change the ending to fit the sentence: वाटणे → वाटले.']),
   ],
 };

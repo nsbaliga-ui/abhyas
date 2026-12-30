@@ -59,7 +59,7 @@ export function Progress() {
                 </div>
                 <div className="actions" style={{ marginTop: 6 }}>
                   <Link to={`/learn/${t.id}`} className="btn small">Re-read lesson</Link>
-                  <Link to={`/practice/topic/${t.id}`} className="btn small primary"><Target size={16} /> Practise</Link>
+                  <Link to={`/practice/topic/${t.id}`} className="btn small primary"><Target size={16} /> Practice</Link>
                 </div>
               </div>
             ))}

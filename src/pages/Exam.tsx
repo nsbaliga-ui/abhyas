@@ -9,7 +9,7 @@ import { TestResult, TestRunner, type Running } from './Test';
 
 const EXAM_SUBJECTS: SubjectId[] = ['maths', 'science', 'ss', 'marathi', 'hindi'];
 
-/** Topics of a subject that have questions to practise. */
+/** Topics of a subject that have questions to practice. */
 function topicsOf(subject: SubjectId, custom: Question[]): string[] {
   return UNITS.filter((u) => u.subject === subject && u.kind !== 'skills')
     .flatMap((u) => u.topics.map((t) => t.id))

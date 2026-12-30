@@ -61,7 +61,7 @@ export function questionPlain(q: Question): string[] {
 /** Text to paste into the Gemini website when the in-app helper can't be used. */
 export function helpPrompt(q: Question, answerSoFar: string, hintsSeen: string[]): string {
   const lines = [
-    `I'm a Class 7 student practising maths (Cambridge Lower Secondary Mathematics, Stage 8). Topic: ${topicLabel(q.topicId)}.`,
+    `I'm a Class 7 student practicing maths (Cambridge Lower Secondary Mathematics, Stage 8). Topic: ${topicLabel(q.topicId)}.`,
     `I don't understand this question. Please explain in simple words what it is asking me to do, then help me with ONE small step at a time. Don't tell me the final answer unless I ask for it.`,
     '',
     'Question:',

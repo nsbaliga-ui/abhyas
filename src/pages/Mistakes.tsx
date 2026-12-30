@@ -35,7 +35,7 @@ export function MistakeList({ subject }: { subject?: SubjectId }) {
         <div className="card empty"><PartyPopper size={40} /><p>Nothing here right now. When you get a question wrong, it comes here so you can try it again later.</p></div>
       ) : (
         <>
-          <Link to={`/practice/mistakes/${subject ?? 'all'}`} className="btn primary big block" style={{ marginBottom: 16 }}><Target size={20} /> Practise my mistakes</Link>
+          <Link to={`/practice/mistakes/${subject ?? 'all'}`} className="btn primary big block" style={{ marginBottom: 16 }}><Target size={20} /> Practice my mistakes</Link>
           {[...groups.entries()].map(([tid, list]) => {
             const t = getTopic(tid);
             return (

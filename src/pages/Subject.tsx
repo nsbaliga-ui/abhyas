@@ -28,14 +28,14 @@ export function Subject({ subject }: { subject: SubjectId }) {
   const subjMistakes = Object.values(s.mistakes).filter((e) => units.some((u) => u.topics.some((t) => t.id === e.topicId))).length;
   const word = mr ? 'lesson' : subject === 'maths' ? 'unit' : 'chapter';
 
-  const tabs: { id: Tab; label: string; icon: typeof BookOpen; n?: number }[] = [
-    { id: 'lessons', label: mr || hi ? 'पाठ · Lessons' : 'Lessons', icon: BookOpen },
-    { id: 'practice', label: 'Practice', icon: Target },
-    { id: 'test', label: 'Test', icon: ClipboardCheck },
-    ...(withCards.length ? [{ id: 'cards' as Tab, label: 'Cards', icon: Layers }] : []),
-    { id: 'mistakes', label: 'Mistakes', icon: NotebookPen, n: subjMistakes },
-    ...(withWritten.length ? [{ id: 'written' as Tab, label: 'Written', icon: PenLine }] : []),
-    ...(subject === 'maths' ? [{ id: 'drills' as Tab, label: 'Speed drills', icon: Zap }] : []),
+  const tabs: { id: Tab; label: string; d: string; icon: typeof BookOpen; color: string; n?: number }[] = [
+    { id: 'lessons', label: mr || hi ? 'पाठ · Lessons' : 'Lessons', d: `Read each ${word}`, icon: BookOpen, color: '#4f46e5' },
+    { id: 'practice', label: 'Practice', d: 'Questions with hints', icon: Target, color: '#059669' },
+    { id: 'test', label: 'Test', d: 'Like the exam', icon: ClipboardCheck, color: '#d97706' },
+    ...(withCards.length ? [{ id: 'cards' as Tab, label: 'Revision cards', d: 'Key facts to revise', icon: Layers, color: '#0284c7' }] : []),
+    { id: 'mistakes', label: 'Mistakes', d: subjMistakes ? `${subjMistakes} to fix` : 'Nothing to fix', icon: NotebookPen, color: '#dc2626', n: subjMistakes },
+    ...(withWritten.length ? [{ id: 'written' as Tab, label: 'Written answers', d: 'Write, then compare', icon: PenLine, color: '#7c3aed' }] : []),
+    ...(subject === 'maths' ? [{ id: 'drills' as Tab, label: 'Speed drills', d: 'Quick mental maths', icon: Zap, color: '#db2777' }] : []),
   ];
   const tab: Tab = tabs.some((t) => t.id === params.get('tab')) ? (params.get('tab') as Tab) : 'lessons';
   const toggle = (id: string) =>
@@ -56,10 +56,11 @@ export function Subject({ subject }: { subject: SubjectId }) {
   return (
     <div>
       <TopBar title={mr ? 'मराठी (Marathi)' : hi ? 'हिंदी (Hindi)' : subj.name} crumb={subj.book} />
-      <div className="tabs" role="tablist" aria-label={`${subj.name} sections`}>
-        {tabs.map(({ id, label, icon: Icon, n }) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={`tab ${tab === id ? 'active' : ''}`} onClick={() => setParams(id === 'lessons' ? {} : { tab: id }, { replace: true })}>
-            <Icon size={17} /> {label}{n ? <span className="navbadge weak">{n}</span> : null}
+      <div className="tabcards" role="tablist" aria-label={`${subj.name} sections`}>
+        {tabs.map(({ id, label, d, icon: Icon, color, n }) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={`tabcard ${tab === id ? 'active' : ''}`} onClick={() => setParams(id === 'lessons' ? {} : { tab: id }, { replace: true })}>
+            <span className="tc-icon" style={{ background: color }}><Icon size={22} /></span>
+            <span className="tc-text"><span className="tc-t">{label}{n ? <span className="navbadge weak">{n}</span> : null}</span><span className="tc-d">{d}</span></span>
           </button>
         ))}
       </div>
@@ -109,12 +110,12 @@ export function Subject({ subject }: { subject: SubjectId }) {
               <div key={u.id} className="list-row">
                 {unitBadge(u)}
                 {unitName(u)}
-                <Link to={`/practice/unit/${u.id}`} className="btn primary"><Target size={18} /> Practise</Link>
+                <Link to={`/practice/unit/${u.id}`} className="btn primary"><Target size={18} /> Practice</Link>
               </div>
             ))}
             {practicable.length === 0 && <p className="muted">No questions yet.</p>}
           </div>
-          <p className="muted small">To practise one topic, open the {word} from the Lessons tab.</p>
+          <p className="muted small">To practice one topic, open the {word} from the Lessons tab.</p>
         </>
       )}
 

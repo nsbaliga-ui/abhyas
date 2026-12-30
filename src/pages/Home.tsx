@@ -69,7 +69,7 @@ export function Home() {
             <Play size={22} />
           </div>
           <div style={{ flex: 1 }}>
-            <div className="muted small">Continue practising</div>
+            <div className="muted small">Continue practicing</div>
             <strong>{s.lastPractice.title}</strong>
           </div>
           <ArrowRight />
@@ -90,7 +90,7 @@ export function Home() {
               <Link key={u!.id} to={`/unit/${u!.id}`} className="tile">
                 <div className="muted small">{unitLabel(u!)} · {u!.subject === 'marathi' ? 'मराठी' : u!.subject === 'science' ? 'Science' : u!.subject === 'ss' ? 'Social Science' : u!.subject === 'hindi' ? 'हिंदी' : 'Maths'}</div>
                 <div className="t">{u!.title}</div>
-                <div className="d">{unitHasContent(u!.id, s.customQuestions) ? `${u!.topics.length} topic${u!.topics.length > 1 ? 's' : ''} · Learn & practise` : 'Content coming soon'}</div>
+                <div className="d">{unitHasContent(u!.id, s.customQuestions) ? `${u!.topics.length} topic${u!.topics.length > 1 ? 's' : ''} · Learn & practice` : 'Content coming soon'}</div>
               </Link>
             ))}
           </div>
@@ -98,7 +98,7 @@ export function Home() {
       </section>
 
       <section className="section">
-        <h2>Practise</h2>
+        <h2>Practice</h2>
         <div className="grid three">
           <Link to="/mistakes" className="tile">
             <div className="icon" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}><NotebookPen size={22} /></div>
@@ -108,7 +108,7 @@ export function Home() {
           <Link to="/unit/skills" className="tile">
             <div className="icon" style={{ background: 'var(--warn-soft)', color: 'var(--warn)' }}><Scale size={22} /></div>
             <div className="t">Assertion & Reasoning</div>
-            <div className="d">Learn the method and practise</div>
+            <div className="d">Learn the method and practice</div>
           </Link>
           <Link to="/test" className="tile">
             <div className="icon"><ClipboardCheck size={22} /></div>

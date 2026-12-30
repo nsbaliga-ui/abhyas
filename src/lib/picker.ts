@@ -25,7 +25,7 @@ function poolFor(topicId: string, s: AppState, onlyAR: boolean) {
   return { bank, gens };
 }
 
-/** Weight weaker / less-practised topics more when mixing several topics. */
+/** Weight weaker / less-practiced topics more when mixing several topics. */
 function topicWeight(topicId: string, s: AppState) {
   const st = s.topicStats[topicId];
   if (!st || st.attempts < 3) return 3;

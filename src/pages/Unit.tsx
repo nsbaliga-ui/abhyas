@@ -42,7 +42,7 @@ export function UnitPage() {
               ) : null}
               <div className="actions" style={{ marginTop: 12 }}>
                 {lesson && <Link to={`/learn/${t.id}`} className="btn"><BookOpen size={18} /> Learn</Link>}
-                {canPractise && <Link to={`/practice/topic/${t.id}`} className="btn primary"><Target size={18} /> Practise</Link>}
+                {canPractise && <Link to={`/practice/topic/${t.id}`} className="btn primary"><Target size={18} /> Practice</Link>}
                 {!lesson && !canPractise && <span className="muted small">Lessons and questions for this topic are coming soon.</span>}
               </div>
             </div>

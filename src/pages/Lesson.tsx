@@ -154,7 +154,7 @@ export function Lesson() {
           )}
           {topicHasPractice(t.topic.id, s.customQuestions) && (
             <Link to={`/practice/topic/${t.topic.id}`} className="btn primary big" onClick={() => !read && update((st) => { st.lessonsRead[t.topic.id] = Date.now(); })}>
-              <Target size={20} /> Practise this topic
+              <Target size={20} /> Practice this topic
             </Link>
           )}
         </div>
