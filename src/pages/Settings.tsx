@@ -25,7 +25,7 @@ export function SettingsPage() {
       <div className="card stack">
         {canResizeScreen() && (
           <div className="stack" style={{ gap: 8 }}>
-            <div><strong>Screen size</strong><div className="small muted">If everything looks too big, choose a smaller number. The app reloads.</div></div>
+            <div><strong>Screen size</strong><div className="small muted">Everything too big? Choose a smaller number. Too small? Choose a bigger one (125%, 150%, 175%). The app reloads.</div></div>
             <div className="row" style={{ flexWrap: 'wrap' }}>
               <Seg value={screenSize()} onChange={setScreenSize} options={SCREEN_SIZES.map((v) => ({ v: v as number, label: `${v}%` }))} />
             </div>

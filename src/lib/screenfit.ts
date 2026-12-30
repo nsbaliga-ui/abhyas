@@ -5,7 +5,7 @@
 // Keep the key here and in index.html in step.
 const KEY = 'abhyas:screen';
 const HIDE_KEY = 'abhyas:screen-tip-hidden';
-export const SCREEN_SIZES = [100, 80, 65, 50, 40, 33] as const;
+export const SCREEN_SIZES = [175, 150, 125, 100, 80, 65, 50, 40, 33] as const;
 
 export function screenSize(): number {
   const v = Number(localStorage.getItem(KEY));
@@ -22,6 +22,9 @@ export function setScreenSize(v: number) {
 
 /** The next smaller size, or null when already at the smallest. */
 export const smallerSize = (v: number): number | null => SCREEN_SIZES.find((x) => x < v) ?? null;
+
+/** The page is shown much smaller than the device would normally show it (its own zoom is turned down). */
+export const looksZoomedOut = () => canResizeScreen() && window.devicePixelRatio < 1.5 && window.innerWidth > 1600;
 
 /** Laptops have Ctrl + minus, so the control is for touch screens only. */
 export const canResizeScreen = () => window.matchMedia('(pointer: coarse)').matches;

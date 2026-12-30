@@ -16,6 +16,8 @@
       (function () {
         var size = 100;
         try { size = Number(localStorage.getItem('abhyas:screen')) || 100; } catch (e) {}
+        // bigger than 100%: the tablet shows pages too small (its own zoom is turned down), so zoom the app up
+        if (size > 100 && size <= 200) { document.documentElement.style.zoom = String(size / 100); return; }
         if (window.top !== window.self || !(size >= 30 && size < 100)) return;
         window.__abhyasShell = true;
         var k = size / 100, f = document.createElement('iframe');
