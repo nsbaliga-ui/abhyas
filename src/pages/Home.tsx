@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, BookOpen, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap, Flag, MessageCircleQuestion } from 'lucide-react';
+import { ArrowRight, BarChart3, ClipboardCheck, Layers, NotebookPen, Play, Scale, Zap, Flag, MessageCircleQuestion } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SUBJECTS, getUnit, unitHasContent, unitLabel } from '../content';
 import { today, useAppState } from '../lib/store';
@@ -6,6 +6,7 @@ import { fmtDuration } from '../lib/util';
 import { openBirthday } from '../lib/birthday';
 import { BirthdayBanner } from '../components/Birthday';
 import { newAnswers } from '../components/Ask';
+import { SUBJECT_TABS } from '../components/subjectTabs';
 
 function greeting() {
   const h = new Date().getHours();
@@ -45,6 +46,22 @@ export function Home() {
           <ArrowRight />
         </Link>
       )}
+
+      <section style={{ marginBottom: 20 }}>
+        <h2>Subjects</h2>
+        <div className="grid three">
+          {SUBJECT_TABS.map(({ id, to, label, icon: Icon }) => {
+            const sub = SUBJECTS.find((x) => x.id === id)!;
+            return (
+              <Link key={id} to={to} className="tile subject-tile">
+                <div className="icon" style={{ background: sub.color, color: '#fff' }}><Icon size={22} /></div>
+                <div className="t">{id === 'maths' || id === 'science' ? sub.name : id === 'ss' ? 'Social Science' : label}</div>
+                <div className="d">{sub.book}</div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       {s.lastPractice && (
         <Link to={s.lastPractice.path} className="card row" style={{ marginBottom: 16, color: 'var(--ink)' }}>
@@ -129,26 +146,6 @@ export function Home() {
         </div>
       </section>
 
-      <section className="section">
-        <h2>Subjects</h2>
-        <div className="grid three">
-          {SUBJECTS.map((sub) =>
-            sub.available ? (
-              <Link key={sub.id} to={sub.path!} className="tile">
-                <div className="icon" style={{ background: sub.color, color: '#fff' }}><BookOpen size={22} /></div>
-                <div className="t">{sub.name}</div>
-                <div className="d">{sub.book}</div>
-              </Link>
-            ) : (
-              <div key={sub.id} className="tile" style={{ opacity: 0.55 }}>
-                <div className="icon" style={{ background: 'var(--surface-2)', color: 'var(--ink-2)' }}><BookOpen size={22} /></div>
-                <div className="t">{sub.name}</div>
-                <div className="d">Coming later</div>
-              </div>
-            ),
-          )}
-        </div>
-      </section>
     </div>
   );
 }

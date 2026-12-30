@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, FlaskConical, Flag, Landmark, BookA, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee, GraduationCap, MessageCircleQuestion, LayoutGrid } from 'lucide-react';
+import { BarChart3, Flag, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee, GraduationCap, MessageCircleQuestion, LayoutGrid } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { getTopic, getUnit } from './content';
@@ -6,6 +6,7 @@ import type { SubjectId } from './types';
 import { newAnswers } from './components/Ask';
 import { ExamPage } from './pages/Exam';
 import { MorePage } from './pages/More';
+import { SUBJECT_TABS } from './components/subjectTabs';
 import { addStudyTime, update, useAppState } from './lib/store';
 import { birthdayInfo } from './lib/birthday';
 import { ScreenTip } from './components/ScreenTip';
@@ -26,14 +27,6 @@ import { SettingsPage } from './pages/Settings';
 import { ReportProblem } from './pages/ReportProblem';
 import { AskPage } from './pages/Ask';
 
-/** Subjects: always in the bar at the top. */
-export const SUBJECT_TABS: { id: SubjectId; to: string; label: string; icon: typeof BookOpen }[] = [
-  { id: 'maths', to: '/maths', label: 'Maths', icon: BookOpen },
-  { id: 'science', to: '/science', label: 'Science', icon: FlaskConical },
-  { id: 'ss', to: '/ss', label: 'Social', icon: Landmark },
-  { id: 'marathi', to: '/marathi', label: 'मराठी', icon: Languages },
-  { id: 'hindi', to: '/hindi', label: 'हिंदी', icon: BookA },
-];
 
 /** Side menu (big screens). `bottom` = also in the bottom bar on phones. */
 const NAV = [
