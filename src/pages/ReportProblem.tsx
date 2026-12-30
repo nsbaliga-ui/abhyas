@@ -57,9 +57,10 @@ export function ReportProblem() {
   const save = () => {
     const s = getState();
     const diag = diagnostics(s);
-    const text = `${problem}${note.trim() ? `\nWhat happened: ${note.trim()}` : ''}`;
+    const reason = problem ?? 'Something else';
+    const text = `${reason}${note.trim() ? `\nWhat happened: ${note.trim()}` : ''}`;
     update((st) => {
-      st.reports.push({ id: `${Date.now()}`, qid: 'app', topicId: '', text: shot ? `${text}\n(screenshot attached)` : text, answer: '', reason: problem!, note: note.trim(), where: 'app', at: Date.now(), diag, ...(shot ? { shot } : {}) });
+      st.reports.push({ id: `${Date.now()}`, qid: 'app', topicId: '', text: shot ? `${text}\n(screenshot attached)` : text, answer: '', reason, note: note.trim(), where: 'app', at: Date.now(), diag, ...(shot ? { shot } : {}) });
       // only the newest 3 unsent pictures are kept on the device
       const unsentShots = st.reports.filter((r) => r.shot && r.shot !== 'sent' && !r.sent);
       for (const r of unsentShots.slice(0, -3)) delete r.shot;
@@ -125,8 +126,9 @@ export function ReportProblem() {
         )}
         <p className="small muted" style={{ margin: 0 }}>When you save, the app also notes your last 15 answers and your mistake notebook count, so it can be checked.</p>
         <div className="actions" style={{ marginTop: 0 }}>
-          <button className="btn primary big" disabled={!problem} onClick={save}>Save report</button>
+          <button className="btn primary big" disabled={!problem && !note.trim() && !shot} onClick={save}><Send size={18} /> Save and send report</button>
         </div>
+        {!problem && !note.trim() && !shot && <p className="small muted" style={{ margin: 0 }}>Tap what is wrong above, or write what happened, then save.</p>}
       </div>
     </div>
   );
