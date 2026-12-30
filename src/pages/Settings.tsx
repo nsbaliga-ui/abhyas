@@ -32,6 +32,11 @@ export function SettingsPage() {
           </div>
         )}
         <div className="row">
+          <div style={{ flex: 1 }}><strong>Look</strong><div className="small muted">Classic, or Vision: soft frosted glass with warm colours</div></div>
+          <Seg value={s.settings.look} onChange={(v) => set('look', v)} options={[{ v: 'classic', label: 'Classic' }, { v: 'vision', label: 'Vision ✨' }]} />
+        </div>
+        {s.settings.look === 'vision' && s.settings.theme !== 'light' && <p className="small muted" style={{ margin: '-6px 0 0' }}>Vision shows with Light colours. With Dark colours the app keeps the dark look.</p>}
+        <div className="row">
           <div style={{ flex: 1 }}><strong>Theme</strong><div className="small muted">Light or dark colours</div></div>
           <Seg value={s.settings.theme} onChange={(v) => set('theme', v)} options={[{ v: 'light', label: 'Light' }, { v: 'dark', label: 'Dark' }, { v: 'system', label: 'Auto' }]} />
         </div>

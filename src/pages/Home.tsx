@@ -35,6 +35,17 @@ export function Home() {
 
       <BirthdayBanner onOpen={openBirthday} />
 
+      {newAnswers(s.reports) > 0 && (
+        <Link to="/ask" className="card row new-answer-banner" style={{ marginBottom: 16 }}>
+          <div className="nab-icon"><MessageCircleQuestion size={24} /></div>
+          <div style={{ flex: 1 }}>
+            <strong>📩 You have {newAnswers(s.reports)} new answer{newAnswers(s.reports) > 1 ? 's' : ''} to your questions!</strong>
+            <div className="small">Tap to read {newAnswers(s.reports) > 1 ? 'them' : 'it'}</div>
+          </div>
+          <ArrowRight />
+        </Link>
+      )}
+
       {s.lastPractice && (
         <Link to={s.lastPractice.path} className="card row" style={{ marginBottom: 16, color: 'var(--ink)' }}>
           <div style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', background: 'var(--primary)', color: 'var(--primary-ink)', borderRadius: 12 }}>

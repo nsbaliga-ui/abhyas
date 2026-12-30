@@ -1,8 +1,12 @@
-import { CheckCircle2, Copy, Lightbulb, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle, Flag } from 'lucide-react';
+import { CheckCircle2, Copy, Lightbulb, BookOpen, PencilLine, XCircle, ArrowRight, Eye, PartyPopper, HelpCircle, Flag, Repeat, MailOpen } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
-import { bankQuestion, getTopic, getUnit, lessonFor, unitLabel } from '../content';
+import { ALL_BANK, ALL_GENERATORS, SUBJECTS, bankQuestion, getTopic, getUnit, lessonFor, topicHasPractice, unitLabel, unitsOf } from '../content';
+import type { SubjectId } from '../types';
+import { fromGenerator } from '../lib/picker';
+import { makeRng } from '../lib/rng';
+import { ANSWERS } from '../content/answers';
 import { answerText, isAnswered, isCorrect, isHindi, isMarathi, matchRightCount, responseText } from '../lib/check';
 import { Speak, speakLangFor } from '../components/Speak';
 import { ReportButton, questionTarget } from '../components/Report';
@@ -15,7 +19,7 @@ import { QuestionView } from '../components/QuestionView';
 import { Scratchpad } from '../components/Scratchpad';
 import { Hints, Modal, Solution, TopBar, useToast } from '../components/ui';
 import { copyText, questionPlain } from '../lib/util';
-import { HelpPanel } from '../components/HelpPanel';
+import { HelpPanel, similarExample } from '../components/HelpPanel';
 import { Block, blockVoice } from './Lesson';
 import { AR_OPTIONS } from '../lib/check';
 
@@ -46,9 +50,32 @@ function useSetup(kind: string, id: string, runKey: number): Setup | null {
     if (kind === 'ar') {
       return { title: 'Assertion & Reasoning', crumb: 'All units', back: '/unit/skills', mode: 'practice', scope: { topicIds: arTopicIds(s.customQuestions), onlyAR: true } };
     }
+    if (kind === 'subject') {
+      const subj = SUBJECTS.find((x) => x.id === id);
+      if (!subj) return null;
+      const topicIds = unitsOf(id as SubjectId).filter((u) => u.kind !== 'skills').flatMap((u) => u.topics.map((t) => t.id)).filter((t) => topicHasPractice(t, s.customQuestions));
+      return { title: `${subj.name} — all mixed`, crumb: subj.name, back: `/${id}?tab=practice`, mode: 'practice', scope: { topicIds } };
+    }
     if (kind === 'mistakes') {
-      const entries = Object.values(s.mistakes).sort((a, b) => a.lastAt - b.lastAt).slice(0, s.settings.sessionLength);
-      return { title: 'Fix my mistakes', crumb: 'Mistake notebook', back: '/mistakes', mode: 'mistakes', queue: entries.map((e) => bankQuestion(e.qid) ?? e.q) };
+      const subj = SUBJECTS.find((x) => x.id === id);
+      const entries = Object.values(s.mistakes)
+        .filter((e) => !subj || getTopic(e.topicId)?.unit.subject === subj.id)
+        .sort((a, b) => a.lastAt - b.lastAt).slice(0, s.settings.sessionLength);
+      return { title: 'Fix my mistakes', crumb: subj ? `${subj.name} · mistake notebook` : 'Mistake notebook', back: subj ? `/${subj.id}?tab=mistakes` : '/mistakes', mode: 'mistakes', queue: entries.map((e) => bankQuestion(e.qid) ?? e.q) };
+    }
+    if (kind === 'written') {
+      // notebook questions of one unit, or of a whole subject
+      const unit = getUnit(id);
+      const subj = SUBJECTS.find((x) => x.id === (unit ? unit.subject : id));
+      if (!subj) return null;
+      const topicIds = new Set((unit ? [unit] : unitsOf(subj.id as SubjectId)).flatMap((u) => u.topics.map((t) => t.id)));
+      const rng = makeRng();
+      const qs = [
+        ...ALL_BANK.filter((q) => q.type === 'write' && topicIds.has(q.topicId)),
+        ...s.customQuestions.filter((q) => q.type === 'write' && topicIds.has(q.topicId)),
+        ...ALL_GENERATORS.filter((g) => g.notebook && topicIds.has(g.topicId)).map((g) => fromGenerator(g)),
+      ];
+      return { title: unit ? `${unit.title} — written answers` : `${subj.name} — written answers`, crumb: unit ? unitLabel(unit) : subj.name, back: `/${subj.id}?tab=written`, mode: 'practice', queue: rng.shuffle(qs).slice(0, s.settings.sessionLength) };
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -85,18 +112,10 @@ export function Practice() {
   const started = useRef(Date.now());
 
   const sessionLength = s.settings.sessionLength;
-  const total = setup?.queue ? setup.queue.length : sessionLength;
+  const [extra, setExtra] = useState(0); // "Another like this" questions added to this session
+  const total = (setup?.queue ? setup.queue.length : sessionLength) + extra;
 
-  const load = useCallback(
-    (index: number) => {
-      if (!setup) return;
-      let next: Question | null = null;
-      if (setup.queue) next = setup.queue[index] ?? null;
-      else if (setup.scope) next = nextQuestion(setup.scope, getState(), seen.current);
-      if (!next) {
-        setDone(true);
-        return;
-      }
+  const show = useCallback((next: Question) => {
       seen.current.add(next.id);
       setQ(next);
       setResponse(null);
@@ -109,8 +128,21 @@ export function Practice() {
       setLessonOpen(false);
       setShowModel(false);
       started.current = Date.now();
+  }, []);
+
+  const load = useCallback(
+    (index: number) => {
+      if (!setup) return;
+      let next: Question | null = null;
+      if (setup.queue) next = setup.queue[index] ?? null;
+      else if (setup.scope) next = nextQuestion(setup.scope, getState(), seen.current);
+      if (!next) {
+        setDone(true);
+        return;
+      }
+      show(next);
     },
-    [setup],
+    [setup, show],
   );
 
   // start / restart session
@@ -118,6 +150,7 @@ export function Practice() {
     if (!setup) return;
     seen.current = new Set();
     setNum(0);
+    setExtra(0);
     setResults([]);
     setDone(false);
     load(0);
@@ -208,7 +241,24 @@ export function Practice() {
       return;
     }
     setNum(n);
-    load(n);
+    load(n - extra);
+  };
+
+  /** One more question of the same kind (new numbers, or another fact or word), added to this session. */
+  const anotherLike = () => {
+    if (!q) return;
+    let ex = similarExample(q, s.customQuestions);
+    // a generated question: keep trying new numbers until it is one she has not had in this session
+    for (let k = 0; ex && seen.current.has(ex.id) && k < 5; k++) ex = similarExample(ex, s.customQuestions);
+    // nothing new of exactly this kind: another question from the same topic
+    if (!ex || seen.current.has(ex.id)) ex = nextQuestion({ topicIds: [q.topicId] }, getState(), seen.current);
+    if (!ex || seen.current.has(ex.id)) {
+      toast('No other question like this one yet.');
+      return;
+    }
+    setExtra((e) => e + 1);
+    setNum(num + 1);
+    show(ex);
   };
 
   const copyQuestion = async () => {
@@ -269,6 +319,8 @@ export function Practice() {
   const mark = status === 'right' ? 'right' : null;
   const lesson = lessonFor(q.topicId);
   const hasLesson = !!lesson;
+  const asked = s.reports.find((r) => r.where === 'question' && r.qid === `ask:${q.id}` && ANSWERS[r.id]);
+  const answered = asked ? ANSWERS[asked.id] : null;
 
   return (
     <div>
@@ -299,6 +351,12 @@ export function Practice() {
               )}
             </div>
 
+            {answered && (
+              <div className="feedback info answered-note">
+                <div className="title"><MailOpen size={20} /> You asked about this question — here is the answer</div>
+                <Rich text={answered} />
+              </div>
+            )}
             <QuestionView
               q={q}
               response={response}
@@ -371,6 +429,7 @@ export function Practice() {
               ) : (
                 <>
                   <button className="btn primary big" onClick={next}>{num + 1 >= total ? 'Finish' : 'Next question'} <ArrowRight size={18} /></button>
+                  {q.type !== 'write' && <button className="btn" onClick={anotherLike}><Repeat size={18} /> Another like this</button>}
                   {status === 'right' && !showSol && q.solution.length > 0 && <button className="btn" onClick={() => setShowSol(true)}>See worked solution</button>}
                   <span className="spacer" />
                   {hasLesson && <button className="btn ghost" onClick={() => setLessonOpen(true)}><BookOpen size={18} /> Read the lesson</button>}

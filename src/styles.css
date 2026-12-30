@@ -425,3 +425,129 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 @media (prefers-reduced-motion: reduce) { .btn.mic-on { animation: none; } }
 .ask-answer { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); }
 .ask-answer .label { color: var(--good); }
+
+/* ---------- subjects bar at the top ---------- */
+.subjectbar {
+  position: sticky; top: 0; z-index: 25; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  max-width: 980px; margin: -20px auto 16px; padding: 10px 2px;
+  background: var(--bg);
+}
+.subjectbar::-webkit-scrollbar { display: none; }
+.subjectbar .subj {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px;
+  padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface);
+  color: var(--ink-2); font-weight: 700; white-space: nowrap;
+}
+.subjectbar .subj:hover { border-color: var(--primary); color: var(--ink); }
+.subjectbar .subj.active { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+@media (max-width: 520px) { .subjectbar .subj { padding: 6px 10px; font-size: 0.88rem; gap: 4px; } .subjectbar .subj svg { display: none; } }
+
+/* ---------- tabs inside a subject ---------- */
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 16px; padding-bottom: 2px; border-bottom: 1.5px solid var(--line); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; min-height: 44px; border: 0; background: transparent;
+  font: inherit; font-weight: 650; color: var(--ink-2); cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ---------- badges ---------- */
+.navbadge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; display: inline-grid; place-items: center; line-height: 1; }
+.tab .navbadge { margin-left: 4px; }
+.navbadge.weak { background: var(--bad-soft); color: var(--bad); }
+.navbadge.new { background: #e11d48; color: #fff; animation: badgepulse 1.6s ease-in-out infinite; }
+@keyframes badgepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); } }
+.bn-icon { position: relative; display: inline-flex; }
+.bn-icon .navbadge { position: absolute; top: -6px; right: -12px; margin: 0; min-width: 18px; height: 18px; font-size: 0.66rem; }
+.new-answer-banner { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+.new-answer-banner .nab-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #e11d48; color: #fff; flex-shrink: 0; }
+:root[data-theme='dark'] .new-answer-banner { background: #3b1220; border-color: #9f1239; color: #fecdd3; }
+.answered-note { margin: 0 0 12px; }
+.btn.pick { border-radius: 999px; }
+
+/* ---------- Vision look (Settings › Look), like the billing app's Vision: warm frosted glass, orange accent,
+   floating glass bars, black main buttons. Only with light colours. Questions, options and answer boxes stay solid. ---------- */
+:root.skin-vision:not([data-theme='dark']) {
+  --bg: #c9b29b; --surface: rgba(255, 250, 244, 0.72); --surface-2: rgba(255, 255, 255, 0.55); --ink: #241a12; --ink-2: #5a4636;
+  --line: rgba(120, 88, 60, 0.2); --primary: #e0663a; --primary-ink: #ffffff; --primary-soft: #fbe3d6; --accent: #e0663a;
+  --shadow: 0 14px 40px rgba(40, 25, 15, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7); --radius: 22px;
+}
+:root.skin-vision:not([data-theme='dark']) body {
+  background:
+    radial-gradient(520px 700px at 6% 40%, rgba(70, 50, 36, 0.8) 0%, transparent 70%),
+    radial-gradient(480px 640px at 98% 30%, rgba(96, 70, 50, 0.7) 0%, transparent 70%),
+    radial-gradient(760px 460px at 50% 42%, rgba(246, 230, 210, 0.92) 0%, transparent 70%),
+    radial-gradient(380px 320px at 75% 72%, rgba(236, 186, 140, 0.55) 0%, transparent 70%),
+    linear-gradient(180deg, #d2bea8 0%, #b89d84 50%, #866c57 100%) fixed;
+  background-attachment: fixed;
+}
+:root.skin-vision:not([data-theme='dark']) .card,
+:root.skin-vision:not([data-theme='dark']) .tile {
+  background: rgba(255, 250, 244, 0.66); border: 1px solid rgba(255, 255, 255, 0.65);
+  -webkit-backdrop-filter: blur(22px) saturate(130%); backdrop-filter: blur(22px) saturate(130%);
+}
+:root.skin-vision:not([data-theme='dark']) .tile:hover { border-color: #e0663a; }
+/* floating glass side menu */
+:root.skin-vision:not([data-theme='dark']) .sidebar {
+  margin: 10px 0 10px 10px; height: calc(100vh - 20px); top: 10px; border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.6);
+  background: linear-gradient(180deg, rgba(255, 248, 240, 0.5), rgba(255, 244, 232, 0.32));
+  -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: 0 20px 50px rgba(40, 25, 15, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+:root.skin-vision:not([data-theme='dark']) .navlink { color: #3a2b20; border-radius: 14px; }
+:root.skin-vision:not([data-theme='dark']) .navlink:hover { background: rgba(255, 255, 255, 0.45); }
+:root.skin-vision:not([data-theme='dark']) .navlink.active { background: #fff; color: #241a12; box-shadow: 0 6px 16px rgba(60, 35, 20, 0.16); }
+:root.skin-vision:not([data-theme='dark']) .navlink.active svg { color: #e0663a; }
+/* floating glass subjects bar */
+:root.skin-vision:not([data-theme='dark']) .subjectbar {
+  background: rgba(255, 248, 240, 0.42); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 999px; padding: 6px; top: 8px; margin-top: -12px;
+  -webkit-backdrop-filter: blur(26px) saturate(140%); backdrop-filter: blur(26px) saturate(140%);
+  box-shadow: 0 14px 40px rgba(40, 25, 15, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+:root.skin-vision:not([data-theme='dark']) .subjectbar .subj { background: transparent; border-color: transparent; color: #3a2b20; }
+:root.skin-vision:not([data-theme='dark']) .subjectbar .subj:hover { background: rgba(255, 255, 255, 0.55); }
+:root.skin-vision:not([data-theme='dark']) .subjectbar .subj.active { background: #fff; color: #241a12; box-shadow: 0 3px 10px rgba(60, 35, 20, 0.16); }
+:root.skin-vision:not([data-theme='dark']) .subjectbar .subj.active svg { color: #e0663a; }
+/* floating glass bottom bar (phones) */
+@media (max-width: 899px) {
+  :root.skin-vision:not([data-theme='dark']) .bottomnav {
+    left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 5px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.65);
+    background: rgba(255, 248, 240, 0.55); -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: 0 14px 40px rgba(40, 25, 15, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+  :root.skin-vision:not([data-theme='dark']) .bottomnav a { color: #3a2b20; border-radius: 999px; }
+  :root.skin-vision:not([data-theme='dark']) .bottomnav a.active { background: #fff; color: #241a12; box-shadow: 0 3px 10px rgba(60, 35, 20, 0.16); }
+  :root.skin-vision:not([data-theme='dark']) .bottomnav a.active svg { color: #e0663a; }
+}
+/* buttons: soft white pills, the main one black */
+:root.skin-vision:not([data-theme='dark']) .btn { border-radius: 999px; background: rgba(255, 255, 255, 0.72); border-color: rgba(255, 255, 255, 0.85); box-shadow: 0 2px 8px rgba(60, 35, 20, 0.08); }
+:root.skin-vision:not([data-theme='dark']) .btn:hover { background: #fff; border-color: rgba(224, 102, 58, 0.45); }
+:root.skin-vision:not([data-theme='dark']) .btn.primary { background: #1c1410; border-color: #1c1410; color: #fff; }
+:root.skin-vision:not([data-theme='dark']) .btn.primary:hover { background: #000; filter: none; }
+:root.skin-vision:not([data-theme='dark']) .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+:root.skin-vision:not([data-theme='dark']) .btn.ghost:hover { background: rgba(255, 255, 255, 0.55); }
+:root.skin-vision:not([data-theme='dark']) .btn.good { background: #1d6b3a; border-color: #1d6b3a; color: #fff; }
+:root.skin-vision:not([data-theme='dark']) .seg { border-radius: 999px; background: rgba(255, 255, 255, 0.45); }
+:root.skin-vision:not([data-theme='dark']) .seg button { border-radius: 999px; }
+:root.skin-vision:not([data-theme='dark']) .seg button.on { background: #e0663a; color: #fff; }
+:root.skin-vision:not([data-theme='dark']) .tabs { border-bottom-color: rgba(90, 60, 40, 0.18); }
+:root.skin-vision:not([data-theme='dark']) .tab.active { color: #b4441c; border-bottom-color: #e0663a; }
+:root.skin-vision:not([data-theme='dark']) .chip.primary { background: #fbe3d6; color: #9a3412; }
+:root.skin-vision:not([data-theme='dark']) .unit-num.ready { background: #fbe3d6; color: #b4441c; }
+:root.skin-vision:not([data-theme='dark']) .tile .icon { background: #e0663a; color: #fff; }
+:root.skin-vision:not([data-theme='dark']) h1, :root.skin-vision:not([data-theme='dark']) h2 { color: #241a12; }
+/* the question area stays solid and plain so it is easy to read */
+:root.skin-vision:not([data-theme='dark']) .qcard, :root.skin-vision:not([data-theme='dark']) .modal { background: #fffaf4; }
+:root.skin-vision:not([data-theme='dark']) .opt { background: #fffdf9; border-color: rgba(120, 88, 60, 0.28); }
+:root.skin-vision:not([data-theme='dark']) input[type='text'], :root.skin-vision:not([data-theme='dark']) input[type='number'],
+:root.skin-vision:not([data-theme='dark']) textarea, :root.skin-vision:not([data-theme='dark']) select { background: #fffdf9; border-color: rgba(120, 88, 60, 0.28); }
+:root.skin-vision:not([data-theme='dark']) input:focus, :root.skin-vision:not([data-theme='dark']) textarea:focus { border-color: #e0663a; box-shadow: 0 0 0 3px #fbe3d6; }
+:root.skin-vision:not([data-theme='dark']) .feedback.info { background: #fbe3d6; color: #7c2d12; }
+:root.skin-vision:not([data-theme='dark']) .muted { color: #5a4636; }
+:root.skin-vision:not([data-theme='dark']) .new-answer-banner { background: rgba(255, 241, 242, 0.85); }
+/* text written straight on the background (page titles, notes) gets a soft glow so it reads on the brown */
+:root.skin-vision:not([data-theme='dark']) .topbar h1, :root.skin-vision:not([data-theme='dark']) .crumb,
+:root.skin-vision:not([data-theme='dark']) .container > div > p.muted, :root.skin-vision:not([data-theme='dark']) .section > h2 { text-shadow: 0 1px 8px rgba(255, 244, 232, 0.9); }
+.bottomnav a .bn-icon { overflow: visible; max-width: none; }
+@media (max-width: 899px) { .bottomnav a { overflow: visible; } }

@@ -26,6 +26,7 @@ export function newAnswers(reports: Report[]): number {
 export function markAnswersSeen(reports: Report[]) {
   const ids = myQuestions(reports).filter((r) => ANSWERS[r.id]).map((r) => r.id);
   try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids)); } catch { /* full or blocked: just show the badge again */ }
+  window.dispatchEvent(new Event('abhyas:answers-seen')); // the badges update straight away
 }
 
 /** Save her question (it goes to the parent's sheet with the problem reports). */

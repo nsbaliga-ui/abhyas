@@ -41,6 +41,8 @@ export interface TestRecord {
 
 export interface Settings {
   theme: 'light' | 'dark' | 'system';
+  /** Classic, or Vision: warm frosted glass (like the billing app's Vision look) */
+  look: 'classic' | 'vision';
   sound: boolean;
   animations: boolean;
   breakMinutes: number; // 0 = off
@@ -97,7 +99,7 @@ const MAX_ATTEMPTS = 4000;
 
 export const defaultState = (): AppState => ({
   version: 1,
-  settings: { theme: 'light', sound: true, animations: true, breakMinutes: 0, textSize: 'normal', sessionLength: 10, birthdayName: '', birthdayDate: '', birthdayMessage: '', birthdayFrom: '' },
+  settings: { theme: 'light', look: 'classic', sound: true, animations: true, breakMinutes: 0, textSize: 'normal', sessionLength: 10, birthdayName: '', birthdayDate: '', birthdayMessage: '', birthdayFrom: '' },
   studyingNow: ['m8-u9', 'm8-u10', 'm8-p3'],
   topicStats: {},
   attempts: [],

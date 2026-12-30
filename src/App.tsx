@@ -1,6 +1,11 @@
-import { BarChart3, BookOpen, FlaskConical, Flag, Landmark, BookA, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee } from 'lucide-react';
+import { BarChart3, BookOpen, FlaskConical, Flag, Landmark, BookA, Languages, ClipboardCheck, House, NotebookPen, PenLine, Settings as SettingsIcon, Zap, Coffee, GraduationCap, MessageCircleQuestion, LayoutGrid } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { getTopic, getUnit } from './content';
+import type { SubjectId } from './types';
+import { newAnswers } from './components/Ask';
+import { ExamPage } from './pages/Exam';
+import { MorePage } from './pages/More';
 import { addStudyTime, update, useAppState } from './lib/store';
 import { birthdayInfo } from './lib/birthday';
 import { ScreenTip } from './components/ScreenTip';
@@ -21,21 +26,47 @@ import { SettingsPage } from './pages/Settings';
 import { ReportProblem } from './pages/ReportProblem';
 import { AskPage } from './pages/Ask';
 
+/** Subjects: always in the bar at the top. */
+export const SUBJECT_TABS: { id: SubjectId; to: string; label: string; icon: typeof BookOpen }[] = [
+  { id: 'maths', to: '/maths', label: 'Maths', icon: BookOpen },
+  { id: 'science', to: '/science', label: 'Science', icon: FlaskConical },
+  { id: 'ss', to: '/ss', label: 'Social', icon: Landmark },
+  { id: 'marathi', to: '/marathi', label: 'मराठी', icon: Languages },
+  { id: 'hindi', to: '/hindi', label: 'हिंदी', icon: BookA },
+];
+
+/** Side menu (big screens). `bottom` = also in the bottom bar on phones. */
 const NAV = [
   { to: '/', label: 'Home', icon: House, bottom: true },
-  { to: '/maths', label: 'Maths', icon: BookOpen, bottom: true },
-  { to: '/marathi', label: 'मराठी', icon: Languages, bottom: true },
-  { to: '/science', label: 'Science', icon: FlaskConical, bottom: true },
-  { to: '/hindi', label: 'हिंदी', icon: BookA, bottom: true },
-  { to: '/ss', label: 'Social Science', icon: Landmark, bottom: true },
+  { to: '/exam', label: 'Exam practice', short: 'Exam', icon: GraduationCap, bottom: true },
   { to: '/mistakes', label: 'Mistakes', icon: NotebookPen, bottom: true },
-  { to: '/test', label: 'Mock test', icon: ClipboardCheck, bottom: true },
+  { to: '/ask', label: 'Ask a question', short: 'Ask', icon: MessageCircleQuestion, bottom: true },
+  { to: '/test', label: 'Mock test', icon: ClipboardCheck, bottom: false },
   { to: '/drills', label: 'Speed drills', icon: Zap, bottom: false },
   { to: '/progress', label: 'My progress', icon: BarChart3, bottom: false },
   { to: '/my-questions', label: 'My questions', icon: PenLine, bottom: false },
   { to: '/report', label: 'Report a problem', icon: Flag, bottom: false },
-  { to: '/settings', label: 'Settings', icon: SettingsIcon, bottom: true },
+  { to: '/settings', label: 'Settings', icon: SettingsIcon, bottom: false },
+  { to: '/more', label: 'More', icon: LayoutGrid, bottom: true, phoneOnly: true },
 ];
+
+/** Which subject the page belongs to, so its tab at the top lights up. */
+function subjectOfPath(path: string): SubjectId | null {
+  const m = path.match(/^\/(maths|science|ss|marathi|hindi)\b/);
+  if (m) return m[1] as SubjectId;
+  const unit = path.match(/^\/(?:unit|cards|practice\/unit|practice\/written)\/([^/?]+)/);
+  if (unit) return getUnit(decodeURIComponent(unit[1]))?.subject ?? null;
+  const topic = path.match(/^\/(?:learn|practice\/topic)\/([^/?]+)/);
+  if (topic) return getTopic(decodeURIComponent(topic[1]))?.unit.subject ?? null;
+  const subj = path.match(/^\/practice\/(?:subject|mistakes|written)\/(maths|science|ss|marathi|hindi)/);
+  if (subj) return subj[1] as SubjectId;
+  return null;
+}
+
+function Badge({ n, tone = 'weak' }: { n: number; tone?: string }) {
+  return n > 0 ? <span className={`navbadge ${tone}`}>{n}</span> : null;
+}
+
 
 function useThemeSettings() {
   const { settings } = useAppState();
@@ -44,7 +75,8 @@ function useThemeSettings() {
     const apply = () => {
       const dark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1a1d27' : '#4f46e5');
+      root.classList.toggle('skin-vision', settings.look === 'vision');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1a1d27' : settings.look === 'vision' ? '#b89d84' : '#4f46e5');
     };
     apply();
     root.dataset.text = settings.textSize;
@@ -52,7 +84,7 @@ function useThemeSettings() {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [settings.theme, settings.textSize, settings.animations]);
+  }, [settings.theme, settings.look, settings.textSize, settings.animations]);
 }
 
 /** Counts study time while the app is visible and she has touched it in the last 2 minutes. Also drives the break reminder. */
@@ -94,7 +126,16 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [loc.pathname]);
+  const [, setSeenTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setSeenTick((t) => t + 1);
+    window.addEventListener('abhyas:answers-seen', bump);
+    return () => window.removeEventListener('abhyas:answers-seen', bump);
+  }, []);
   const mistakes = Object.keys(s.mistakes).length;
+  const answers = newAnswers(s.reports);
+  const here = subjectOfPath(loc.pathname);
+  const badge = (to: string) => (to === '/mistakes' ? <Badge n={mistakes} /> : to === '/ask' ? <Badge n={answers} tone="new" /> : null);
 
   // birthday: open the celebration by itself the first time the app is opened that day
   const [bday, setBday] = useState(false);
@@ -118,14 +159,21 @@ export function App() {
         <div className="brand">
           <img src="favicon.svg" alt="" /> Abhyas
         </div>
-        {NAV.map(({ to, label, icon: Icon }) => (
+        {NAV.filter((n) => !n.phoneOnly).map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `navlink ${isActive ? 'active' : ''}`}>
             <Icon size={20} /> {label}
-            {to === '/mistakes' && mistakes > 0 && <span className="chip weak" style={{ marginLeft: 'auto' }}>{mistakes}</span>}
+            {badge(to)}
           </NavLink>
         ))}
       </nav>
       <main className="main">
+        <nav className="subjectbar" aria-label="Subjects">
+          {SUBJECT_TABS.map(({ id, to, label, icon: Icon }) => (
+            <NavLink key={id} to={to} className={`subj subj-${id} ${here === id ? 'active' : ''}`}>
+              <Icon size={18} /> <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
         <div className="container">
           <ScreenTip />
           <Routes>
@@ -149,14 +197,16 @@ export function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/report" element={<ReportProblem />} />
             <Route path="/ask" element={<AskPage />} />
+            <Route path="/exam" element={<ExamPage />} />
+            <Route path="/more" element={<MorePage />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </div>
       </main>
       <nav className="bottomnav" aria-label="Main">
-        {NAV.filter((n) => n.bottom).map(({ to, label, icon: Icon }) => (
+        {NAV.filter((n) => n.bottom).map(({ to, label, short, icon: Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-            <Icon size={22} /> <span>{label === 'Social Science' ? 'Social' : label === 'Mock test' ? 'Test' : label}</span>
+            <span className="bn-icon"><Icon size={22} />{badge(to)}</span> <span>{short ?? label}</span>
           </NavLink>
         ))}
       </nav>

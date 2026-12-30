@@ -4,16 +4,28 @@ import { bankQuestion, getTopic, unitLabel } from '../content';
 import { update, useAppState } from '../lib/store';
 import { Rich } from '../components/Rich';
 import { TopBar } from '../components/ui';
+import type { SubjectId } from '../types';
 
 export function Mistakes() {
+  return (
+    <div style={{ maxWidth: 820 }}>
+      <TopBar title="Mistake notebook" crumb="Questions you found tricky — get one right on your first go to clear it (hints are OK)" />
+      <MistakeList />
+    </div>
+  );
+}
+
+/** The notebook, for all subjects or just one (inside a subject's Mistakes tab). */
+export function MistakeList({ subject }: { subject?: SubjectId }) {
   const s = useAppState();
-  const entries = Object.values(s.mistakes).sort((a, b) => b.lastAt - a.lastAt);
+  const entries = Object.values(s.mistakes)
+    .filter((e) => !subject || getTopic(e.topicId)?.unit.subject === subject)
+    .sort((a, b) => b.lastAt - a.lastAt);
   const groups = new Map<string, typeof entries>();
   for (const e of entries) groups.set(e.topicId, [...(groups.get(e.topicId) ?? []), e]);
 
   return (
-    <div style={{ maxWidth: 820 }}>
-      <TopBar title="Mistake notebook" crumb="Questions you found tricky — get one right on your first go to clear it (hints are OK)" />
+    <div>
       <div className="row" style={{ marginBottom: 16 }}>
         <div className="card stat" style={{ flex: 1 }}><div className="v">{entries.length}</div><div className="l">to fix</div></div>
         <div className="card stat" style={{ flex: 1 }}><div className="v" style={{ color: 'var(--good)' }}>{s.mastered}</div><div className="l">fixed so far</div></div>
@@ -23,7 +35,7 @@ export function Mistakes() {
         <div className="card empty"><PartyPopper size={40} /><p>Nothing here right now. When you get a question wrong, it comes here so you can try it again later.</p></div>
       ) : (
         <>
-          <Link to="/practice/mistakes/all" className="btn primary big block" style={{ marginBottom: 16 }}><Target size={20} /> Practise my mistakes</Link>
+          <Link to={`/practice/mistakes/${subject ?? 'all'}`} className="btn primary big block" style={{ marginBottom: 16 }}><Target size={20} /> Practise my mistakes</Link>
           {[...groups.entries()].map(([tid, list]) => {
             const t = getTopic(tid);
             return (

@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Flag, PencilLine, XCircle }
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
-import { UNITS, getTopic, topicHasPractice, unitLabel } from '../content';
+import { SUBJECTS, UNITS, getTopic, topicHasPractice, unitLabel } from '../content';
 import { answerText, isAnswered, isCorrect, responseText } from '../lib/check';
 import { buildTest } from '../lib/picker';
 import { getState, recordAttempt, update, useAppState } from '../lib/store';
@@ -15,7 +15,7 @@ import { Rich } from '../components/Rich';
 import { ReportButton, questionTarget } from '../components/Report';
 import { speakLangFor } from '../components/Speak';
 
-interface Running {
+export interface Running {
   title: string;
   qs: Question[];
   answers: Response[];
@@ -108,7 +108,7 @@ export function MockTest() {
   );
 }
 
-function TestRunner({ run, setRun, onSubmit }: { run: Running; setRun: (r: Running) => void; onSubmit: (ms: number) => void }) {
+export function TestRunner({ run, setRun, onSubmit }: { run: Running; setRun: (r: Running) => void; onSubmit: (ms: number) => void }) {
   const [i, setI] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [confirm, setConfirm] = useState(false);
@@ -142,7 +142,7 @@ function TestRunner({ run, setRun, onSubmit }: { run: Running; setRun: (r: Runni
   return (
     <div>
       <TopBar
-        title={`Mock test — ${run.title}`}
+        title={run.title.startsWith("Exam") ? run.title : `Mock test — ${run.title}`}
         crumb={`Question ${i + 1} of ${run.qs.length}`}
         right={
           <div className="row">
@@ -205,7 +205,7 @@ function TestRunner({ run, setRun, onSubmit }: { run: Running; setRun: (r: Runni
   );
 }
 
-function TestResult({ run, ms, onAgain }: { run: Running; ms: number; onAgain: () => void }) {
+export function TestResult({ run, ms, onAgain }: { run: Running; ms: number; onAgain: () => void }) {
   const marks = useMemo(() => run.qs.map((q, k) => isCorrect(q, run.answers[k])), [run]);
   const auto = run.qs.map((_, k) => k).filter((k) => run.qs[k].type !== 'write');
   const written = run.qs.map((_, k) => k).filter((k) => run.qs[k].type === 'write');
@@ -230,6 +230,15 @@ function TestResult({ run, ms, onAgain }: { run: Running; ms: number; onAgain: (
     byTopic.set(q.topicId, e);
   });
   const pct = total ? Math.round((score / total) * 100) : 0;
+  // several subjects (Exam practice): a score for each subject
+  const bySubject = new Map<string, { right: number; total: number }>();
+  auto.forEach((k) => {
+    const sid = getTopic(run.qs[k].topicId)?.unit.subject ?? '';
+    const e = bySubject.get(sid) ?? { right: 0, total: 0 };
+    e.total++;
+    if (marks[k]) e.right++;
+    bySubject.set(sid, e);
+  });
 
   return (
     <div style={{ maxWidth: 820 }}>
@@ -239,6 +248,17 @@ function TestResult({ run, ms, onAgain }: { run: Running; ms: number; onAgain: (
         <div className="card stat"><div className="v" style={{ color: pct >= 80 ? 'var(--good)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)' }}>{pct}%</div><div className="l">Percentage</div></div>
         <div className="card stat"><div className="v">{fmtDuration(ms)}</div><div className="l">Time taken</div></div>
       </div>
+      {bySubject.size > 1 && (
+        <div className="card section">
+          <h3>By subject</h3>
+          {[...bySubject.entries()].map(([sid, e]) => (
+            <div key={sid} className="row" style={{ marginTop: 6 }}>
+              <span style={{ flex: 1, fontWeight: 650 }}>{SUBJECTS.find((x) => x.id === sid)?.name ?? sid}</span>
+              <span className={`chip ${e.right / e.total >= 0.8 ? 'good' : e.right / e.total >= 0.6 ? 'ok' : 'weak'}`}>{e.right}/{e.total}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="card section">
         <h3>By topic</h3>
         {[...byTopic.entries()].map(([tid, e]) => {
