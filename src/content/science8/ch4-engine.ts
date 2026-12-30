@@ -80,7 +80,7 @@ const FACTS4: Fact[] = [
   ['DDT made the eggshells of some birds of prey thinner.', true, 'Eggs broke before hatching, so populations fell.'],
   ['Bioaccumulation happens because the substance is not broken down or excreted.', true, 'It stays stored in the body, often in fat.'],
   ['A top predator has more poison only because it is the biggest animal.', false, 'It is because it eats MANY prey, each holding poison.'],
-  ['Pesticides sprayed on fields can be washed into rivers and lakes.', true, 'Rain carries them into the water.'],
+  ['Rain can carry pesticides from farm fields into rivers and lakes, where they harm living things.', true, 'This is one way pesticides pollute water. It is why farmers should use them carefully.'],
   ['Each animal in a food chain usually eats only one organism from the level below.', false, 'It eats MANY — that is why the poison builds up.'],
 ];
 
@@ -187,22 +187,6 @@ export const generators: Generator[] = [
   { id: 's42-tf', topicId: T2, level: 1, make: (r) => factTF(r, FACTS2, 'Biotic = living, abiotic = non-living. Population = one species.') },
 
   // ======================= 4.3 Intruders =======================
-  {
-    id: 's43-grow', topicId: T3, level: 2,
-    make(r) {
-      const [sp, verb] = r.pick([['rabbits', 'released'], ['cane toads', 'released'], ['grey squirrels', 'set free'], ['goats', 'left on an island']] as [string, string][]);
-      const n0 = r.pick([10, 12, 15, 20, 24, 25, 30]), mult = r.pick([2, 2, 2, 3]), k = mult === 3 ? r.int(2, 4) : r.int(3, 6);
-      const v = n0 * mult ** k;
-      const steps = Array.from({ length: k + 1 }, (_, i) => n0 * mult ** i);
-      return {
-        type: 'input', suffix: sp,
-        prompt: `${n0} ${sp} were ${verb} in a place with no predators. Their number **${mult === 2 ? 'doubles' : 'triples'}** every year. How many will there be after ${k} years?`,
-        answer: { kind: 'number', value: v },
-        hints: [`Multiply by ${mult} once for each year.`, `${steps.slice(0, 3).join(' → ')} → …`],
-        solution: [steps.join(' → '), `Or ${n0} × ${mult}^${k} = ${v}`, 'With no predators, numbers can grow this fast — that is why invasive species are a problem.'],
-      };
-    },
-  },
   { id: 's43-why', topicId: T3, level: 1, make: (r) => poolMCQ(r, WHY3, 'Think about predators, competition and what each species needs.') },
   { id: 's43-tf', topicId: T3, level: 1, make: (r) => factTF(r, FACTS3, 'Remember the cane toad, rabbit, water hyacinth and buffelgrass stories.') },
 

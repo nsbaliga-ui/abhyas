@@ -152,7 +152,6 @@ export const GEN_EXPLAIN: Record<string, Explain> = {
   's42-which': { given: 'Four descriptions of things in a place.', find: 'The one that matches the word (population, community, habitat or ecosystem).', start: 'Population = one species; community = all species; habitat = place; ecosystem = living + non-living.' },
   's42-terms': { given: 'Some ecology words and some meanings.', find: 'Which meaning goes with which word.', start: 'Match the ones you are surest of first.' },
   's42-tf': { given: 'A sentence about ecosystems.', find: 'Whether it is True or False.', start: 'Biotic = living, abiotic = non-living.' },
-  's43-grow': { given: 'A starting number of animals and how fast they multiply each year.', find: 'How many there are after some years.', start: 'Multiply by 2 (or 3) once for every year.' },
   's43-why': { given: 'A question about invasive species.', find: 'The best answer.', start: 'Think about predators, competition and what each species needs.' },
   's43-tf': { given: 'A sentence about invasive species.', find: 'Whether it is True or False.', start: 'Remember the cane toad, rabbit, water hyacinth and buffelgrass stories.' },
   's44-conc': { given: 'How much poison is in each organism at the bottom, and how many each animal eats.', find: 'How much poison is in the top animal.', start: 'Multiply step by step up the chain.' },
