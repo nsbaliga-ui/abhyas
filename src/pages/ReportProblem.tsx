@@ -8,6 +8,8 @@ import { TopBar, useToast } from '../components/ui';
 import { sendReports, sendsReports } from '../lib/reportSync';
 import { shareText } from '../components/Report';
 import { heardLog } from '../lib/listen';
+import { pendingShot, setPendingShot } from '../lib/screenshot';
+import { Camera, X } from 'lucide-react';
 
 const PROBLEMS = [
   'My mistakes are counted wrong',
@@ -50,19 +52,25 @@ export function ReportProblem() {
   const [saved, setSaved] = useState<string | null>(null);
 
   const [sent, setSent] = useState<boolean | null>(null);
+  const [shot, setShot] = useState<string | null>(() => pendingShot());
 
   const save = () => {
     const s = getState();
     const diag = diagnostics(s);
     const text = `${problem}${note.trim() ? `\nWhat happened: ${note.trim()}` : ''}`;
     update((st) => {
-      st.reports.push({ id: `${Date.now()}`, qid: 'app', topicId: '', text, answer: '', reason: problem!, note: note.trim(), where: 'app', at: Date.now(), diag });
+      st.reports.push({ id: `${Date.now()}`, qid: 'app', topicId: '', text: shot ? `${text}\n(screenshot attached)` : text, answer: '', reason: problem!, note: note.trim(), where: 'app', at: Date.now(), diag, ...(shot ? { shot } : {}) });
+      // only the newest 3 unsent pictures are kept on the device
+      const unsentShots = st.reports.filter((r) => r.shot && r.shot !== 'sent' && !r.sent);
+      for (const r of unsentShots.slice(0, -3)) delete r.shot;
     });
     setSaved(`Abhyas problem report\n${new Date().toLocaleString('en-IN')}\nProblem: ${text}\n\n${diag}`);
     setSent(null);
     if (sendsReports()) void sendReports().then(setSent);
     setProblem(null);
     setNote('');
+    setShot(null);
+    setPendingShot(null);
   };
 
   const send = async () => {
@@ -106,6 +114,15 @@ export function ReportProblem() {
           <textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="e.g. I got 8 right but it said 5. Or: the Marathi question about … was marked wrong." />
         </label>
+        {shot ? (
+          <div className="shot-preview">
+            <div className="row" style={{ gap: 6 }}><Camera size={18} /> <strong>Screenshot attached</strong><span className="spacer" />
+              <button type="button" className="btn small ghost" onClick={() => { setShot(null); setPendingShot(null); }}><X size={16} /> Remove</button></div>
+            <img src={shot} alt="Screenshot of the app" />
+          </div>
+        ) : (
+          <p className="small muted" style={{ margin: 0 }}><Camera size={15} style={{ verticalAlign: -2 }} /> Tip: go to the screen with the problem and tap the 📷 button at the top right — a picture of it is added here.</p>
+        )}
         <p className="small muted" style={{ margin: 0 }}>When you save, the app also notes your last 15 answers and your mistake notebook count, so it can be checked.</p>
         <div className="actions" style={{ marginTop: 0 }}>
           <button className="btn primary big" disabled={!problem} onClick={save}>Save report</button>

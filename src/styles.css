@@ -583,3 +583,17 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 :root.skin-vision:not([data-theme='dark']) .tabcard { background: rgba(255, 250, 244, 0.66); border-color: rgba(255, 255, 255, 0.65); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
 :root.skin-vision:not([data-theme='dark']) .tabcard.active { background: #fff; border-color: #e0663a; }
 @media (max-width: 520px) { :root.skin-vision:not([data-theme='dark']) .subjectbar { padding: 4px; gap: 2px; } :root.skin-vision:not([data-theme='dark']) .subjectbar .subj { padding: 6px 8px; font-size: 0.85rem; } }
+
+/* 📷 screenshot button, top right (owner 30-12-2026) */
+.shotbtn {
+  position: fixed; top: 10px; right: 10px; z-index: 40; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  box-shadow: var(--shadow);
+}
+.shotbtn:hover { color: var(--primary); border-color: var(--primary); }
+.shotbtn:disabled { opacity: 0.5; }
+:root.skin-vision:not([data-theme='dark']) .shotbtn { background: rgba(255, 248, 240, 0.6); border-color: rgba(255, 255, 255, 0.7); color: #3a2b20; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+/* keep the subjects bar clear of the button */
+.subjectbar { padding-right: 54px; }
+.shot-preview { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface-2); }
+.shot-preview img { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; margin-top: 8px; background: #fff; }

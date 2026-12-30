@@ -7,6 +7,7 @@ import { newAnswers } from './components/Ask';
 import { ExamPage } from './pages/Exam';
 import { MorePage } from './pages/More';
 import { SUBJECT_TABS } from './components/subjectTabs';
+import { ScreenshotButton } from './components/ScreenshotButton';
 import { addStudyTime, update, useAppState } from './lib/store';
 import { birthdayInfo } from './lib/birthday';
 import { ScreenTip } from './components/ScreenTip';
@@ -203,6 +204,7 @@ export function App() {
           </NavLink>
         ))}
       </nav>
+      <ScreenshotButton />
       {bday && <BirthdayCelebration onClose={closeBday} />}
       {showBreak && (
         <Modal onClose={() => setShowBreak(false)}>

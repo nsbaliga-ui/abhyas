@@ -69,6 +69,8 @@ export interface Report {
   where: 'practice' | 'test' | 'lesson' | 'app' | 'question';
   /** For app problems: a snapshot of recent answers and counts, so the problem can be traced. */
   diag?: string;
+  /** A screenshot (JPEG data URL) — removed from the device once it has been sent. */
+  shot?: string;
   /** When it reached the parent's sheet (see reportSync.ts). */
   sent?: number;
   at: number;

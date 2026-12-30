@@ -14,7 +14,10 @@ let busy = false;
 
 /** Send reports that have not been sent yet. They stay on the device too, and unsent ones are tried again later. */
 export async function sendReports(url = sendsReports() ? REPORT_URL : ''): Promise<boolean> {
-  const waiting = getState().reports.filter((r) => !r.sent).slice(0, 20);
+  // pictures are big: send at most 3 reports with one per trip
+  const unsent = getState().reports.filter((r) => !r.sent);
+  const withShot = unsent.filter((r) => r.shot).slice(0, 3);
+  const waiting = [...withShot, ...unsent.filter((r) => !r.shot)].slice(0, 20);
   if (!waiting.length) return true;
   if (!url || busy) return false;
   busy = true;
@@ -25,7 +28,12 @@ export async function sendReports(url = sendsReports() ? REPORT_URL : ''): Promi
     const out = await res.json();
     if (!out?.ok) return false;
     const ids = new Set(waiting.map((r) => r.id));
-    update((s) => { for (const r of s.reports) if (ids.has(r.id)) r.sent = Date.now(); });
+    update((s) => {
+      for (const r of s.reports) if (ids.has(r.id)) {
+        r.sent = Date.now();
+        if (r.shot) r.shot = 'sent'; // the picture is in the parent's Drive now; free the space here
+      }
+    });
   } catch {
     return false; // no internet: try again later
   } finally {
