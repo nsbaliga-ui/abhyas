@@ -46,13 +46,13 @@ const NAV = [
 
 /** Which subject the page belongs to, so its tab at the top lights up. */
 function subjectOfPath(path: string): SubjectId | null {
-  const m = path.match(/^\/(maths|science|ss|marathi|hindi)\b/);
+  const m = path.match(/^\/(maths|science|ss|english|marathi|hindi)\b/);
   if (m) return m[1] as SubjectId;
   const unit = path.match(/^\/(?:unit|cards|practice\/unit|practice\/written)\/([^/?]+)/);
   if (unit) return getUnit(decodeURIComponent(unit[1]))?.subject ?? null;
   const topic = path.match(/^\/(?:learn|practice\/topic)\/([^/?]+)/);
   if (topic) return getTopic(decodeURIComponent(topic[1]))?.unit.subject ?? null;
-  const subj = path.match(/^\/practice\/(?:subject|mistakes|written)\/(maths|science|ss|marathi|hindi)/);
+  const subj = path.match(/^\/practice\/(?:subject|mistakes|written)\/(maths|science|ss|english|marathi|hindi)/);
   if (subj) return subj[1] as SubjectId;
   return null;
 }
@@ -177,6 +177,7 @@ export function App() {
             <Route path="/science" element={<Subject key="science" subject="science" />} />
             <Route path="/ss" element={<Subject key="ss" subject="ss" />} />
             <Route path="/hindi" element={<Subject key="hindi" subject="hindi" />} />
+            <Route path="/english" element={<Subject key="english" subject="english" />} />
             <Route path="/unit/:unitId" element={<UnitPage />} />
             <Route path="/learn/:topicId" element={<Lesson />} />
             <Route path="/practice/:kind/:id" element={<Practice />} />

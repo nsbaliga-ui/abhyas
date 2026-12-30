@@ -26,7 +26,7 @@ export function Subject({ subject }: { subject: SubjectId }) {
   const withCards = units.filter((u) => cardsFor(u.id).length > 0);
   const withWritten = units.map((u) => ({ u, n: writtenCount(u) })).filter((x) => x.n > 0);
   const subjMistakes = Object.values(s.mistakes).filter((e) => units.some((u) => u.topics.some((t) => t.id === e.topicId))).length;
-  const word = mr ? 'lesson' : subject === 'maths' ? 'unit' : 'chapter';
+  const word = mr ? 'lesson' : subject === 'maths' || subject === 'english' ? 'unit' : 'chapter';
 
   const tabs: { id: Tab; label: string; d: string; icon: typeof BookOpen; color: string; n?: number }[] = [
     { id: 'lessons', label: mr || hi ? 'पाठ · Lessons' : 'Lessons', d: `Read each ${word}`, icon: BookOpen, color: '#4f46e5' },

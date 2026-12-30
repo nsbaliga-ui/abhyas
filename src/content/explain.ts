@@ -7,6 +7,7 @@ import type { Question } from '../types';
 import { isHindi, isMarathi, tfLabel } from '../lib/check';
 import { HI_GEN_EXPLAIN, HI_TOPIC_CONTEXT } from './hindi7/explain-hi';
 import { SS_GEN_EXPLAIN } from './social7/explain-ss';
+import { EN_GEN_EXPLAIN } from './english7/explain-en';
 import { marathiExplain, MR_GEN_EXPLAIN, MR_TOPIC_CONTEXT } from './marathi7/explain-mr';
 
 export interface Explain {
@@ -185,6 +186,8 @@ export const GEN_EXPLAIN: Record<string, Explain> = {
 
   // ---------- Social Science: written next to each recipe, in social7/kit.ts ----------
   ...SS_GEN_EXPLAIN,
+  // ---------- English: written next to each recipe, in english7/kit.ts ----------
+  ...EN_GEN_EXPLAIN,
   // ---------- Hindi: written next to each recipe, in hindi7/kit.ts ----------
   ...HI_GEN_EXPLAIN,
   // ---------- Unit 11: Graphs ----------

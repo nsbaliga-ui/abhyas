@@ -8,7 +8,8 @@ import { useToast } from './ui';
 export function speakLangFor(topicId: string): SpeakLang | null {
   if (topicId.startsWith('mr')) return 'mr';
   if (topicId.startsWith('hi')) return 'hi';
-  return getTopic(topicId)?.unit.subject === 'maths' ? 'en' : null;
+  const subj = getTopic(topicId)?.unit.subject;
+  return subj === 'maths' || subj === 'english' ? 'en' : null;
 }
 
 /** 🔊 button that reads text aloud. It only starts when tapped; tap again to stop. */

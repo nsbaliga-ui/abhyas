@@ -7,7 +7,7 @@ import { getState, useAppState } from '../lib/store';
 import { Seg, TopBar } from '../components/ui';
 import { TestResult, TestRunner, type Running } from './Test';
 
-const EXAM_SUBJECTS: SubjectId[] = ['maths', 'science', 'ss', 'marathi', 'hindi'];
+const EXAM_SUBJECTS: SubjectId[] = ['maths', 'science', 'ss', 'english', 'marathi', 'hindi'];
 
 /** Topics of a subject that have questions to practice. */
 function topicsOf(subject: SubjectId, custom: Question[]): string[] {

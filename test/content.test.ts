@@ -90,7 +90,7 @@ describe('question bank', () => {
     for (const q of ALL_BANK) validate(q);
   });
   it('content units have lessons for every topic', () => {
-    for (const id of ['m8-u9', 'm8-u10', 'm8-u11', 'm8-p3', 'skills', 'ss7-c1', 'ss7-c2', 'ss7-c3', 'ss7-c6', 'hi7-c5', 'hi7-c7', 'mr7-l8', 'mr7-l9', 'mr7-l10', 'mr7-gr']) {
+    for (const id of ['m8-u9', 'm8-u10', 'm8-u11', 'm8-p3', 'skills', 'ss7-c1', 'ss7-c2', 'ss7-c3', 'ss7-c6', 'hi7-c5', 'hi7-c7', 'en7-u4', 'en7-u5', 'mr7-l8', 'mr7-l9', 'mr7-l10', 'mr7-gr']) {
       const u = UNITS.find((x) => x.id === id)!;
       for (const t of u.topics) expect(lessonFor(t.id), t.id).toBeTruthy();
     }
@@ -125,7 +125,7 @@ describe('drills', () => {
 
 describe('picker', () => {
   it('varies the kind of question within one topic', () => {
-    for (const topic of ['m8-u9-1', 'm8-u9-2', 'm8-u9-3', 'm8-u9-4', 'm8-u10-1', 'm8-u10-2', 'm8-u11-1', 'm8-u11-2', 'm8-u11-3', 'm8-u11-4', ...UNITS.filter((u) => u.subject === 'ss' || u.subject === 'hindi').flatMap((u) => u.topics.map((t) => t.id))]) {
+    for (const topic of ['m8-u9-1', 'm8-u9-2', 'm8-u9-3', 'm8-u9-4', 'm8-u10-1', 'm8-u10-2', 'm8-u11-1', 'm8-u11-2', 'm8-u11-3', 'm8-u11-4', ...UNITS.filter((u) => u.subject === 'ss' || u.subject === 'hindi' || u.subject === 'english').flatMap((u) => u.topics.map((t) => t.id))]) {
       // the picker is random: of 3 sessions of 12, at least one must use 7+ kinds (a single unlucky session is fine)
       let best = 0;
       for (let run = 0; run < 3; run++) {
