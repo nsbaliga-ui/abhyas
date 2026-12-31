@@ -5,12 +5,23 @@ import { update, useAppState } from '../lib/store';
 import { Rich } from '../components/Rich';
 import { TopBar } from '../components/ui';
 import type { SubjectId } from '../types';
+import { SubjectPicker, useSubjectParam } from '../components/SubjectPicker';
 
 export function Mistakes() {
+  const s = useAppState();
+  const counts: Partial<Record<SubjectId, number>> = {};
+  for (const e of Object.values(s.mistakes)) {
+    const sid = getTopic(e.topicId)?.unit.subject;
+    if (sid) counts[sid] = (counts[sid] ?? 0) + 1;
+  }
+  // start on the subject with the most mistakes
+  const most = (Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] as SubjectId | undefined) ?? 'maths';
+  const [subject, setSubject] = useSubjectParam(most);
   return (
     <div style={{ maxWidth: 820 }}>
       <TopBar title="Mistake notebook" crumb="Questions you found tricky — get one right on your first go to clear it (hints are OK)" />
-      <MistakeList />
+      <SubjectPicker value={subject} onChange={setSubject} counts={counts} />
+      <MistakeList subject={subject} />
     </div>
   );
 }

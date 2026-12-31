@@ -2,7 +2,9 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Flag, PencilLine, XCircle }
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Question, Response } from '../types';
-import { SUBJECTS, UNITS, getTopic, topicHasPractice, unitLabel } from '../content';
+import { SUBJECTS, UNITS, getTopic, getUnit, topicHasPractice, unitLabel } from '../content';
+import { SubjectPicker, useSubjectParam } from '../components/SubjectPicker';
+import type { SubjectId } from '../types';
 import { answerText, isAnswered, isCorrect, responseText } from '../lib/check';
 import { buildTest } from '../lib/picker';
 import { getState, recordAttempt, update, useAppState } from '../lib/store';
@@ -30,9 +32,21 @@ const hasWritten = (u: { subject: string }) => u.subject === 'science' || u.subj
 export function MockTest() {
   const s = useAppState();
   const [params] = useSearchParams();
-  const available = UNITS.filter((u) => u.kind !== 'skills' && u.topics.some((t) => topicHasPractice(t.id, s.customQuestions)));
-  const initial = params.get('units')?.split(',') ?? s.studyingNow.filter((id) => available.some((u) => u.id === id));
-  const [units, setUnits] = useState<string[]>(initial.length ? initial : available.slice(0, 1).map((u) => u.id));
+  const all = UNITS.filter((u) => u.kind !== 'skills' && u.topics.some((t) => topicHasPractice(t.id, s.customQuestions)));
+  const withTests = [...new Set(all.map((u) => u.subject))] as SubjectId[];
+  // one subject at a time: from the units in the link, else the studying-now list
+  const fromLink = params.get('units')?.split(',') ?? [];
+  const guess = (getUnit(fromLink[0] ?? '') ?? all.find((u) => s.studyingNow.includes(u.id)))?.subject ?? 'maths';
+  const [subject, setSubject] = useSubjectParam(guess, withTests);
+  const available = all.filter((u) => u.subject === subject);
+  const pickFor = (sid: SubjectId) => {
+    const own = all.filter((u) => u.subject === sid);
+    const link = fromLink.filter((id) => own.some((u) => u.id === id));
+    const studying = own.filter((u) => s.studyingNow.includes(u.id)).map((u) => u.id);
+    return link.length ? link : studying.length ? studying : own.slice(0, 1).map((u) => u.id);
+  };
+  const [units, setUnits] = useState<string[]>(() => pickFor(subject));
+  useEffect(() => { setUnits(pickFor(subject)); }, [subject]); // eslint-disable-line react-hooks/exhaustive-deps
   const [count, setCount] = useState(15);
   const [minutes, setMinutes] = useState(30);
   const [withAR, setWithAR] = useState(true);
@@ -45,7 +59,8 @@ export function MockTest() {
     const hasMaths = available.some((u) => units.includes(u.id) && u.subject === 'maths');
     const written = available.some((u) => units.includes(u.id) && hasWritten(u));
     const qs = buildTest(topicIds, count, withAR && hasMaths, getState(), written && withWritten ? 3 : 0);
-    const title = available.filter((u) => units.includes(u.id)).map((u) => unitLabel(u)).join(', ');
+    const subjName = SUBJECTS.find((x) => x.id === subject)?.name ?? '';
+    const title = `${subjName}: ${available.filter((u) => units.includes(u.id)).map((u) => unitLabel(u)).join(', ')}`;
     setRun({ title, qs, answers: qs.map(() => null), flagged: qs.map(() => false), startedAt: Date.now(), limitMs: minutes * 60_000 });
   };
 
@@ -55,9 +70,10 @@ export function MockTest() {
   return (
     <div style={{ maxWidth: 720 }}>
       <TopBar title="Mock test" crumb="Like a real exam — no hints until the end" />
+      <SubjectPicker value={subject} onChange={setSubject} allowed={withTests} />
       <div className="card stack">
         <div>
-          <h3>Which units?</h3>
+          <h3>Which {subject === 'maths' || subject === 'english' ? 'units' : subject === 'marathi' || subject === 'hindi' ? 'lessons (पाठ)' : 'chapters'}?</h3>
           {available.length === 0 && <p className="muted">No units with questions yet.</p>}
           <div className="stack" style={{ gap: 8 }}>
             {available.map((u) => (
@@ -88,11 +104,11 @@ export function MockTest() {
         <button className="btn primary big" disabled={units.length === 0} onClick={start}>Start test</button>
       </div>
 
-      {s.tests.length > 0 && (
+      {s.tests.some((t) => t.subject === subject) && (
         <div className="section">
           <h2>Past tests</h2>
           <div className="card" style={{ padding: '4px 14px' }}>
-            {s.tests.slice(-10).reverse().map((t, i) => (
+            {s.tests.filter((t) => t.subject === subject).slice(-10).reverse().map((t, i) => (
               <div className="list-row" key={i}>
                 <div style={{ flex: 1 }}>
                   <strong>{t.title}</strong>
@@ -218,7 +234,9 @@ export function TestResult({ run, ms, onAgain }: { run: Running; ms: number; onA
     saved.current = true;
     sounds.done();
     run.qs.forEach((q, k) => q.type !== 'write' && isAnswered(q, run.answers[k]) && recordAttempt({ q, firstTry: marks[k], solved: marks[k], wrongOnce: !marks[k], hints: 0, ms: ms / run.qs.length, mode: 'test' }));
-    update((s) => { s.tests.push({ at: Date.now(), title: run.title, score, total, ms }); });
+    const subs = [...new Set(run.qs.map((q) => getTopic(q.topicId)?.unit.subject))];
+    const subject = subs.length === 1 && subs[0] ? subs[0] : undefined;
+    update((s) => { s.tests.push({ at: Date.now(), title: run.title, score, total, ms, ...(subject ? { subject } : {}) }); });
   }, [run, marks, score, total, ms]);
 
   const byTopic = new Map<string, { right: number; total: number }>();

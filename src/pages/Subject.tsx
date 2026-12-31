@@ -122,18 +122,18 @@ export function Subject({ subject }: { subject: SubjectId }) {
       {tab === 'test' && (
         <>
           {practicable.length > 1 && (
-            <Link to={`/test?units=${practicable.map((u) => u.id).join(',')}`} className="btn primary big block" style={{ marginBottom: 14 }}><ClipboardCheck size={20} /> Test on the whole subject</Link>
+            <Link to={`/test?subject=${subject}&units=${practicable.map((u) => u.id).join(',')}`} className="btn primary big block" style={{ marginBottom: 14 }}><ClipboardCheck size={20} /> Test on the whole subject</Link>
           )}
           <div className="card" style={{ padding: '4px 14px' }}>
             {practicable.map((u) => (
               <div key={u.id} className="list-row">
                 {unitBadge(u)}
                 {unitName(u)}
-                <Link to={`/test?units=${u.id}`} className="btn"><ClipboardCheck size={18} /> Test</Link>
+                <Link to={`/test?subject=${subject}&units=${u.id}`} className="btn"><ClipboardCheck size={18} /> Test</Link>
               </div>
             ))}
           </div>
-          <p className="muted small">For all subjects mixed together, use <Link to="/exam">Exam practice</Link>.</p>
+          <p className="muted small">For a full exam-style paper on this subject, use <Link to={`/exam?subject=${subject}`}>Exam practice</Link>.</p>
         </>
       )}
 

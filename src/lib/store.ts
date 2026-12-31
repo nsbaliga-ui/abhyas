@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Level, Question } from '../types';
+import type { Level, Question, SubjectId } from '../types';
 
 export interface TopicStat {
   attempts: number;
@@ -37,6 +37,8 @@ export interface TestRecord {
   score: number;
   total: number;
   ms: number;
+  /** set when every question came from one subject */
+  subject?: SubjectId;
 }
 
 export interface Settings {

@@ -540,6 +540,9 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 /* the question area stays solid and plain so it is easy to read */
 :root.skin-vision:not([data-theme='dark']) .qcard, :root.skin-vision:not([data-theme='dark']) .modal { background: #fffaf4; }
 :root.skin-vision:not([data-theme='dark']) .opt { background: #fffdf9; border-color: rgba(120, 88, 60, 0.28); }
+:root.skin-vision:not([data-theme='dark']) .opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+:root.skin-vision:not([data-theme='dark']) .opt.right { border-color: var(--good); background: var(--good-soft); }
+:root.skin-vision:not([data-theme='dark']) .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
 :root.skin-vision:not([data-theme='dark']) input[type='text'], :root.skin-vision:not([data-theme='dark']) input[type='number'],
 :root.skin-vision:not([data-theme='dark']) textarea, :root.skin-vision:not([data-theme='dark']) select { background: #fffdf9; border-color: rgba(120, 88, 60, 0.28); }
 :root.skin-vision:not([data-theme='dark']) input:focus, :root.skin-vision:not([data-theme='dark']) textarea:focus { border-color: #e0663a; box-shadow: 0 0 0 3px #fbe3d6; }
@@ -597,3 +600,17 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 .subjectbar { padding-right: 54px; }
 .shot-preview { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface-2); }
 .shot-preview img { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; margin-top: 8px; background: #fff; }
+
+/* true/false: tick, cross or dot so the chosen answer is easy to see */
+.opt .tfsign { font-weight: 900; margin-right: 4px; }
+.opt.right .tfsign { color: var(--good); }
+.opt.wrong .tfsign { color: var(--bad); }
+.opt.selected .tfsign { color: var(--primary); }
+.opt.right, .opt.wrong { border-width: 2px; }
+
+/* one subject at a time: the subject buttons at the top of Mock test, Exam practice, Mistakes and Progress */
+.subjpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.subjpick .btn { display: inline-flex; align-items: center; gap: 6px; }
+.subjpick .btn.primary { color: #fff; }
+.subjpick .navbadge { margin-left: 4px; background: var(--bad-soft); color: var(--bad); }
+.subjpick .btn.primary .navbadge { background: rgba(255, 255, 255, 0.25); color: #fff; }

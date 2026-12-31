@@ -80,11 +80,16 @@ export function QuestionView({ q, response, onChange, onSubmit, locked, mark, re
 
       {q.type === 'tf' && (
         <div className="tfrow">
-          {[true, false].map((v) => (
-            <button key={String(v)} type="button" className={optClass(response === v, v === q.answer, false)} disabled={locked} onClick={() => onChange(v)}>
-              {tfLabel(q, v)}
-            </button>
-          ))}
+          {[true, false].map((v) => {
+            const cls = optClass(response === v, v === q.answer, false);
+            // a clear tick or cross, because True/False buttons have no letter badge to colour
+            const sign = cls.endsWith('right') ? '✓ ' : cls.endsWith('wrong') ? '✗ ' : response === v ? '● ' : '';
+            return (
+              <button key={String(v)} type="button" className={cls} disabled={locked} onClick={() => onChange(v)}>
+                {sign && <span className="tfsign" aria-hidden="true">{sign}</span>}{tfLabel(q, v)}
+              </button>
+            );
+          })}
         </div>
       )}
 

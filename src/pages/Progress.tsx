@@ -5,6 +5,8 @@ import { UNITS, topicHasPractice, unitLabel } from '../content';
 import { today, useAppState } from '../lib/store';
 import { accuracyClass, fmtDuration } from '../lib/util';
 import { Bar, TopBar } from '../components/ui';
+import { SubjectPicker, useSubjectParam } from '../components/SubjectPicker';
+import { getTopic } from '../content';
 
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
 
@@ -17,19 +19,22 @@ export function Progress() {
   });
   const maxMs = Math.max(30 * 60_000, ...days.map((d) => d.ms));
   const weekMs = days.reduce((a, d) => a + d.ms, 0);
-  const totalAtt = s.attempts.length;
-  const totalOk = s.attempts.filter((a) => a.ok).length;
+  const [subject, setSubject] = useSubjectParam('maths');
+  const mine = s.attempts.filter((a) => getTopic(a.topicId)?.unit.subject === subject);
+  const totalAtt = mine.length;
+  const totalOk = mine.filter((a) => a.ok).length;
 
-  const topicRows = UNITS.flatMap((u) => u.topics.filter((t) => topicHasPractice(t.id, s.customQuestions)).map((t) => ({ u, t, st: s.topicStats[t.id] })));
+  const topicRows = UNITS.filter((u) => u.subject === subject).flatMap((u) => u.topics.filter((t) => topicHasPractice(t.id, s.customQuestions)).map((t) => ({ u, t, st: s.topicStats[t.id] })));
   const weak = topicRows.filter((r) => r.st && r.st.attempts >= 5 && r.st.firstTry / r.st.attempts < 0.6);
 
   return (
     <div>
       <TopBar title="My progress" />
+      <SubjectPicker value={subject} onChange={setSubject} />
       <div className="grid three">
         <div className="card stat"><div className="v">{fmtDuration(s.daily[today()] ?? 0)}</div><div className="l">Today</div></div>
         <div className="card stat"><div className="v">{fmtDuration(weekMs)}</div><div className="l">Last 7 days</div></div>
-        <div className="card stat"><div className="v">{totalAtt ? Math.round((totalOk / totalAtt) * 100) : 0}%</div><div className="l">Right first time ({totalAtt} questions)</div></div>
+        <div className="card stat"><div className="v">{totalAtt ? Math.round((totalOk / totalAtt) * 100) : 0}%</div><div className="l">Right first time in this subject ({totalAtt} questions)</div></div>
       </div>
 
       <div className="card section">
@@ -99,14 +104,14 @@ export function Progress() {
       <div className="grid two section">
         <div className="card">
           <h3>Mock tests</h3>
-          {s.tests.length === 0 ? <p className="muted">No tests yet.</p> : s.tests.slice(-5).reverse().map((t, i) => (
+          {!s.tests.some((t) => t.subject === subject) ? <p className="muted">No tests in this subject yet.</p> : s.tests.filter((t) => t.subject === subject).slice(-5).reverse().map((t, i) => (
             <div key={i} className="row small" style={{ marginTop: 6 }}>
               <span style={{ flex: 1 }}>{new Date(t.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {t.title}</span>
               <span className={`chip ${accuracyClass(t.score / t.total)}`}>{t.score}/{t.total}</span>
             </div>
           ))}
         </div>
-        <div className="card">
+        {subject === 'maths' && <div className="card">
           <h3>Speed drill best scores</h3>
           {Object.keys(s.drills).length === 0 ? <p className="muted">No drills yet.</p> : DRILLS.filter((d) => s.drills[d.id]).map((d) => (
             <div key={d.id} className="row small" style={{ marginTop: 6 }}>
@@ -114,7 +119,7 @@ export function Progress() {
               <span className="chip good">{s.drills[d.id].best}</span>
             </div>
           ))}
-        </div>
+        </div>}
       </div>
     </div>
   );
