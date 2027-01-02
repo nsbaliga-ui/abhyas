@@ -97,6 +97,8 @@ export function Practice() {
   const [num, setNum] = useState(0);
   const [results, setResults] = useState<{ firstTry: boolean; solved: boolean; fixed: boolean; qid: string }[]>([]);
   const [response, setResponse] = useState<Response>(null);
+  /** what she typed in wrong tries, so a problem report shows it */
+  const [tried, setTried] = useState<string[]>([]);
   const [wrong, setWrong] = useState(0);
   const [hints, setHints] = useState(0);
   const [status, setStatus] = useState<Status>('answering');
@@ -120,6 +122,7 @@ export function Practice() {
       setQ(next);
       setResponse(null);
       setWrong(0);
+      setTried([]);
       setHints(0);
       setStatus('answering');
       setEliminated([]);
@@ -188,6 +191,7 @@ export function Practice() {
     }
     sounds.wrong();
     setShakeKey((k) => k + 1);
+    if (q.type === 'input') setTried((t) => [...t, String(response)]);
     const w = wrong + 1;
     setWrong(w);
     if (q.type === 'mcq' || q.type === 'ar') {
@@ -345,7 +349,7 @@ export function Practice() {
               <span className="spacer" />
               <button className="btn small ghost" onClick={copyQuestion} title="Copy this question" aria-label="Copy this question"><Copy size={16} /> Copy</button>
               <AskButton key={`ask${q.id}`} target={questionTarget(q, 'practice')} />
-              <ReportButton key={q.id} target={questionTarget(q, 'practice')} />
+              <ReportButton key={q.id} target={questionTarget(q, 'practice', tried)} />
               {q.type === 'ar' && (
                 <button className="btn small ghost" onClick={() => setArHelp(true)}><HelpCircle size={16} /> How to solve A&R</button>
               )}

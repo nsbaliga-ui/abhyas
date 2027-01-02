@@ -24,10 +24,11 @@ export interface Target {
   marathi: boolean;
 }
 
-export const questionTarget = (q: Question, where: Report['where']): Target => ({
+export const questionTarget = (q: Question, where: Report['where'], tried: string[] = []): Target => ({
   qid: q.id,
   topicId: q.topicId,
-  text: questionPlain(q).join('\n'),
+  // what she typed goes along, with hidden characters shown, so a wrongly refused answer can be traced
+  text: [...questionPlain(q), ...(tried.length ? [`She typed: ${tried.map((t) => `"${t}" [${[...t].map((ch) => ch.charCodeAt(0).toString(16)).join(' ')}]`).join(' · ')}`] : [])].join('\n'),
   answer: q.type === 'write' ? q.model : answerText(q).replace(/\*\*/g, ''),
   where,
   marathi: isMarathi(q),

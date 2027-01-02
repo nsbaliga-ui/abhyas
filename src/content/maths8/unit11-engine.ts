@@ -238,7 +238,8 @@ export const generators: Generator[] = [
       const right = pt(x, y);
       return {
         type: 'mcq', prompt: `Which point lies on the line ${eq(m, c)}?`,
-        options: fourOptions(right, [pt(y, x), pt(x, y + 1), pt(x + 1, y), pt(x, -y), pt(x - 1, y)], (k) => pt(x, y + k + 1)),
+        // a wrong choice must really be off the line (e.g. swapping x and y stays ON y = −x + c)
+        options: fourOptions(right, ([[y, x], [x, y + 1], [x + 1, y], [x, -y], [x - 1, y]] as [number, number][]).filter(([a, b]) => b !== m * a + c).map(([a, b]) => pt(a, b)), (k) => pt(x, y + k + 1)),
         answer: 0,
         hints: ['Test each point: put its x into the equation.', 'The point is on the line if you get its y.'],
         solution: [sub(m, c, x), `So ${right} is on the line.`, 'Careful: coordinates are written (x, y) — across first, then up.'],
